@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "skills": {
+    "Deprecation Handler": {
+      "source": "alienfast/claude",
+      "sourceType": "github",
+      "computedHash": "826234192d43722260fd91c91132188d1fd98dd59d24dffe0182fba7dc073dde"
+    },
+    "inkjs-design": {
+      "source": "akiojin/skills",
+      "sourceType": "github",
+      "computedHash": "6cea41cf9cf62f8ec857d506426524179ed8be11e897dc5cfb2290d38a079237"
+    }
+  }
+}

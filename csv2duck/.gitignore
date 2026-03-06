@@ -1,0 +1,10 @@
+node_modules/
+dist/
+coverage/
+target/
+apps/pipeline-rust/target/
+.DS_Store
+
+
+.pipeline-rust/
+.venv
