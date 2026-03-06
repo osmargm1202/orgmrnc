@@ -7,5 +7,5 @@ export default defineConfig({
   clean: true,
   dts: true,
   banner: { js: '#!/usr/bin/env node' },
-  external: ['react', 'ink', 'duckdb', 'ink-text-input'],
+  external: ['react', 'ink', 'duckdb', 'ink-text-input', 'chalk', 'clipboardy'],
 });

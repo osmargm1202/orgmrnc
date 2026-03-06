@@ -1,6 +1,6 @@
 {
   "name": "orgmrnc",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "TUI para búsqueda RNC (DuckDB). Configuración en ~/.config/orgmrnc/config.json",
   "type": "module",
   "engines": {
@@ -21,7 +21,7 @@
   },
   "dependencies": {
     "clipboardy": "^5.3.1",
-    "duckdb": "^1.1.3",
+    "duckdb": "^1.4.4",
     "ink": "^6.8.0",
     "ink-text-input": "^6.0.0",
     "react": "^19.2.4"
