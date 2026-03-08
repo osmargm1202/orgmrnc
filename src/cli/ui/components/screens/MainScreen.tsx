@@ -1,35 +1,34 @@
-import React, { useState, useEffect, useCallback, useMemo } from "react";
-import { Box, Text, useInput, useApp } from "ink";
-import clipboard from "clipboardy";
-import { SearchBar } from "../common/SearchBar.js";
-import { EstadoSelect } from "../common/EstadoSelect.js";
-import { ResultsTable } from "../parts/ResultsTable.js";
-import { searchRnc } from "../../../../data/db";
-import type { RncResult } from "../../types.js";
-import type { EstadoFilter } from "../../types.js";
+import clipboard from 'clipboardy';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Box, Text, useApp, useInput } from 'ink';
+import { searchRnc } from '../../../../data/db';
+import { getDatabaseAgeInfo } from '../../../../data/update';
+import type { RncResult } from '../../types.js';
+import type { EstadoFilter } from '../../types.js';
+import { EstadoSelect } from '../common/EstadoSelect.js';
+import { SearchBar } from '../common/SearchBar.js';
+import { ResultsTable } from '../parts/ResultsTable.js';
 
 const PAGE_SIZE = 20;
 
 function rowToClipboardText(row: RncResult): string {
-  return [row.rnc, row.legal_name, row.economic_activity ?? "", row.status ?? ""].join("\t");
+  return [row.rnc, row.legal_name, row.economic_activity ?? '', row.status ?? ''].join('\t');
 }
 
 export const MainScreen: React.FC = () => {
   const { exit } = useApp();
-  const [query, setQuery] = useState("");
-  const [estado, setEstado] = useState<EstadoFilter>("ACTIVO");
+  const [query, setQuery] = useState('');
+  const [estado, setEstado] = useState<EstadoFilter>('ACTIVO');
   const [results, setResults] = useState<RncResult[]>([]);
   const [loading, setLoading] = useState(false);
   const [page, setPage] = useState(0);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [copyFeedback, setCopyFeedback] = useState(false);
+  const databaseAgeInfo = useMemo(() => getDatabaseAgeInfo(), []);
 
   const totalPages = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
-  const currentRows = useMemo(
-    () => results.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE),
-    [results, page]
-  );
+  const currentRows = useMemo(() => results.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE), [results, page]);
 
   const search = useCallback(async () => {
     setLoading(true);
@@ -56,16 +55,16 @@ export const MainScreen: React.FC = () => {
   }, [page, currentRows.length]);
 
   useInput((input, key) => {
-    if (key.ctrl && input === "c") {
+    if (key.ctrl && input === 'c') {
       exit();
       return;
     }
-    if (key.ctrl && input === "a") {
-      setEstado("ACTIVO");
+    if (key.ctrl && input === 'a') {
+      setEstado('ACTIVO');
       return;
     }
-    if (key.ctrl && input === "s") {
-      setEstado("SUSPENDIDO");
+    if (key.ctrl && input === 's') {
+      setEstado('SUSPENDIDO');
       return;
     }
     if (key.pageUp) {
@@ -114,6 +113,16 @@ export const MainScreen: React.FC = () => {
         <EstadoSelect value={estado} onChange={setEstado} />
       </Box>
 
+      {databaseAgeInfo && (
+        <Box marginBottom={1} borderStyle="single" borderColor="yellow" paddingX={1}>
+          <Text color="yellow">
+            {databaseAgeInfo.isStale
+              ? `Base de datos desactualizada: tiene ${databaseAgeInfo.label}. Ejecuta orgmrnc update.`
+              : `Aviso: la base actual tiene ${databaseAgeInfo.label}. Si quieres renovarla, usa orgmrnc update.`}
+          </Text>
+        </Box>
+      )}
+
       {loading && (
         <Box marginBottom={1}>
           <Text dimColor>Buscando...</Text>
@@ -122,7 +131,7 @@ export const MainScreen: React.FC = () => {
 
       {error && (
         <Box marginBottom={1} flexDirection="column" borderColor="red" borderStyle="single" padding={1}>
-          {error.split("\n").map((line, i) => (
+          {error.split('\n').map((line, i) => (
             <Text key={i} color="red">
               {line}
             </Text>
@@ -134,7 +143,7 @@ export const MainScreen: React.FC = () => {
         <Box flexDirection="column">
           <Text dimColor>
             Página {page + 1} de {totalPages} • {results.length} resultado
-            {results.length !== 1 ? "s" : ""} (máx. {PAGE_SIZE} por página)
+            {results.length !== 1 ? 's' : ''} (máx. {PAGE_SIZE} por página)
           </Text>
           {copyFeedback && (
             <Box marginTop={0}>
@@ -147,8 +156,7 @@ export const MainScreen: React.FC = () => {
 
       <Box marginTop={1} borderStyle="single" borderColor="gray" padding={1}>
         <Text dimColor>
-          ↑↓ Lista • PgUp/PgDown Página • Enter Copiar • Ctrl+A ACTIVO • Ctrl+S SUSPENDIDO •
-          Ctrl+C Salir
+          ↑↓ Lista • PgUp/PgDown Página • Enter Copiar • Ctrl+A ACTIVO • Ctrl+S SUSPENDIDO • Ctrl+C Salir
         </Text>
       </Box>
     </Box>

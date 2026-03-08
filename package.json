@@ -1,13 +1,13 @@
 {
   "name": "orgmrnc",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "TUI para búsqueda RNC (DuckDB). Configuración en ~/.config/orgmrnc/config.json",
   "type": "module",
   "engines": {
     "node": ">=18 <=22"
   },
   "bin": {
-    "orgmrnc": "./dist/index.js"
+    "orgmrnc": "dist/index.js"
   },
   "files": [
     "dist"
