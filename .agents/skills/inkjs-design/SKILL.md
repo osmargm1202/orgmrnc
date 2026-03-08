@@ -30,13 +30,13 @@ Comprehensive guide for building terminal UIs with Ink.js (React for CLI).
 
 ### Common Issues & Solutions
 
-| Issue | Reference |
-|-------|-----------|
-| Emoji width misalignment | [ink-gotchas.md](references/ink-gotchas.md#icon-emoji-width) |
-| Ctrl+C called twice | [ink-gotchas.md](references/ink-gotchas.md#ctrl-c-handling) |
-| useInput conflicts | [ink-gotchas.md](references/ink-gotchas.md#useinput-conflicts) |
-| Layout breaking | [responsive-layout.md](references/responsive-layout.md) |
-| Screen navigation | [multi-screen-navigation.md](references/multi-screen-navigation.md) |
+| Issue                    | Reference                                                           |
+| ------------------------ | ------------------------------------------------------------------- |
+| Emoji width misalignment | [ink-gotchas.md](references/ink-gotchas.md#icon-emoji-width)        |
+| Ctrl+C called twice      | [ink-gotchas.md](references/ink-gotchas.md#ctrl-c-handling)         |
+| useInput conflicts       | [ink-gotchas.md](references/ink-gotchas.md#useinput-conflicts)      |
+| Layout breaking          | [responsive-layout.md](references/responsive-layout.md)             |
+| Screen navigation        | [multi-screen-navigation.md](references/multi-screen-navigation.md) |
 
 ## Directory Conventions
 
@@ -83,8 +83,15 @@ Fix string-width v8 emoji width calculation issues:
 
 ```typescript
 const WIDTH_OVERRIDES: Record<string, number> = {
-  "⚡": 1, "✨": 1, "🐛": 1, "🔥": 1, "🚀": 1,
-  "🟢": 1, "🟠": 1, "✅": 1, "⚠️": 1,
+  '⚡': 1,
+  '✨': 1,
+  '🐛': 1,
+  '🔥': 1,
+  '🚀': 1,
+  '🟢': 1,
+  '🟠': 1,
+  '✅': 1,
+  '⚠️': 1
 };
 
 const getIconWidth = (icon: string): number => {
@@ -99,10 +106,13 @@ const getIconWidth = (icon: string): number => {
 Multiple useInput hooks all fire - use early return or isActive:
 
 ```typescript
-useInput((input, key) => {
-  if (disabled) return;  // Early return when inactive
-  // Handle input...
-}, { isActive: isFocused });
+useInput(
+  (input, key) => {
+    if (disabled) return; // Early return when inactive
+    // Handle input...
+  },
+  { isActive: isFocused }
+);
 ```
 
 ### 3. Ctrl+C Handling
@@ -113,7 +123,7 @@ render(<App />, { exitOnCtrlC: false });
 // In component
 const { exit } = useApp();
 useInput((input, key) => {
-  if (key.ctrl && input === "c") {
+  if (key.ctrl && input === 'c') {
     cleanup();
     exit();
   }
@@ -147,18 +157,18 @@ export const Select = React.memo(SelectComponent, arePropsEqual);
 ### 6. Multi-Screen Navigation
 
 ```typescript
-type ScreenType = "main" | "detail" | "settings";
+type ScreenType = 'main' | 'detail' | 'settings';
 
-const [screenStack, setScreenStack] = useState<ScreenType[]>(["main"]);
+const [screenStack, setScreenStack] = useState<ScreenType[]>(['main']);
 const currentScreen = screenStack[screenStack.length - 1];
 
 const navigateTo = (screen: ScreenType) => {
-  setScreenStack(prev => [...prev, screen]);
+  setScreenStack((prev) => [...prev, screen]);
 };
 
 const goBack = () => {
   if (screenStack.length > 1) {
-    setScreenStack(prev => prev.slice(0, -1));
+    setScreenStack((prev) => prev.slice(0, -1));
   }
 };
 ```
@@ -166,10 +176,12 @@ const goBack = () => {
 ## Detailed References
 
 ### Core Patterns
+
 - [Component Patterns](references/component-patterns.md) - Screen/Part/Common architecture
 - [Hooks Guide](references/hooks-guide.md) - Custom hook design patterns
 
 ### Advanced Topics
+
 - [Multi-Screen Navigation](references/multi-screen-navigation.md) - Screen stack management
 - [Animation Patterns](references/animation-patterns.md) - Spinners and progress bars
 - [State Management](references/state-management.md) - Complex state patterns
@@ -178,6 +190,7 @@ const goBack = () => {
 - [Input Handling](references/input-handling.md) - Keyboard input patterns
 
 ### Troubleshooting
+
 - [Ink Gotchas](references/ink-gotchas.md) - Common issues and solutions
 - [Testing Patterns](references/testing-patterns.md) - ink-testing-library usage
 

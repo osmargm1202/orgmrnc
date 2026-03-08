@@ -1,5 +1,5 @@
 /** Estado fiscal para filtrar en la lista desplegable */
-export type EstadoFilter = "ACTIVO" | "SUSPENDIDO";
+export type EstadoFilter = 'ACTIVO' | 'SUSPENDIDO';
 
 /** Una fila de resultado de búsqueda (rnc_records) */
 export interface RncResult {

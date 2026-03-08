@@ -5,8 +5,8 @@ Practical examples for building Ink.js components.
 ## Basic Screen Component
 
 ```typescript
-import React, { useState } from "react";
-import { Box, Text, useInput, useApp } from "ink";
+import React, { useState } from 'react';
+import { Box, Text, useApp, useInput } from 'ink';
 
 interface MainScreenProps {
   onNavigate: (screen: string) => void;
@@ -17,27 +17,27 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
   const [selectedIndex, setSelectedIndex] = useState(0);
 
   const menuItems = [
-    { label: "View Branches", value: "branches" },
-    { label: "Settings", value: "settings" },
-    { label: "Exit", value: "exit" },
+    { label: 'View Branches', value: 'branches' },
+    { label: 'Settings', value: 'settings' },
+    { label: 'Exit', value: 'exit' }
   ];
 
   useInput((input, key) => {
     if (key.upArrow) {
-      setSelectedIndex(prev => Math.max(0, prev - 1));
+      setSelectedIndex((prev) => Math.max(0, prev - 1));
     }
     if (key.downArrow) {
-      setSelectedIndex(prev => Math.min(menuItems.length - 1, prev + 1));
+      setSelectedIndex((prev) => Math.min(menuItems.length - 1, prev + 1));
     }
     if (key.return) {
       const selected = menuItems[selectedIndex];
-      if (selected.value === "exit") {
+      if (selected.value === 'exit') {
         exit();
       } else {
         onNavigate(selected.value);
       }
     }
-    if (key.ctrl && input === "c") {
+    if (key.ctrl && input === 'c') {
       exit();
     }
   });
@@ -45,16 +45,15 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
   return (
     <Box flexDirection="column" padding={1}>
       <Box marginBottom={1}>
-        <Text bold color="cyan">Main Menu</Text>
+        <Text bold color="cyan">
+          Main Menu
+        </Text>
       </Box>
 
       {menuItems.map((item, index) => (
         <Box key={item.value}>
-          <Text
-            color={index === selectedIndex ? "green" : undefined}
-            inverse={index === selectedIndex}
-          >
-            {index === selectedIndex ? "❯ " : "  "}
+          <Text color={index === selectedIndex ? 'green' : undefined} inverse={index === selectedIndex}>
+            {index === selectedIndex ? '❯ ' : '  '}
             {item.label}
           </Text>
         </Box>
@@ -71,36 +70,36 @@ export const MainScreen: React.FC<MainScreenProps> = ({ onNavigate }) => {
 ## Multi-Screen App
 
 ```typescript
-import React from "react";
-import { Box, render } from "ink";
-import { MainScreen } from "./screens/MainScreen";
-import { BranchScreen } from "./screens/BranchScreen";
-import { SettingsScreen } from "./screens/SettingsScreen";
+import React from 'react';
+import { Box, render } from 'ink';
+import { BranchScreen } from './screens/BranchScreen';
+import { MainScreen } from './screens/MainScreen';
+import { SettingsScreen } from './screens/SettingsScreen';
 
-type ScreenType = "main" | "branches" | "settings";
+type ScreenType = 'main' | 'branches' | 'settings';
 
 const App: React.FC = () => {
-  const [screenStack, setScreenStack] = React.useState<ScreenType[]>(["main"]);
+  const [screenStack, setScreenStack] = React.useState<ScreenType[]>(['main']);
 
   const currentScreen = screenStack[screenStack.length - 1];
 
   const navigateTo = (screen: ScreenType) => {
-    setScreenStack(prev => [...prev, screen]);
+    setScreenStack((prev) => [...prev, screen]);
   };
 
   const goBack = () => {
     if (screenStack.length > 1) {
-      setScreenStack(prev => prev.slice(0, -1));
+      setScreenStack((prev) => prev.slice(0, -1));
     }
   };
 
   const renderScreen = () => {
     switch (currentScreen) {
-      case "main":
+      case 'main':
         return <MainScreen onNavigate={navigateTo} />;
-      case "branches":
+      case 'branches':
         return <BranchScreen onBack={goBack} />;
-      case "settings":
+      case 'settings':
         return <SettingsScreen onBack={goBack} />;
       default:
         return null;
@@ -116,8 +115,8 @@ render(<App />);
 ## Interactive List with Selection
 
 ```typescript
-import React, { useState, useMemo } from "react";
-import { Box, Text, useInput, useStdout } from "ink";
+import React, { useMemo, useState } from 'react';
+import { Box, Text, useInput, useStdout } from 'ink';
 
 interface Branch {
   name: string;
@@ -131,14 +130,10 @@ interface BranchListProps {
   onBack: () => void;
 }
 
-export const BranchList: React.FC<BranchListProps> = ({
-  branches,
-  onSelect,
-  onBack,
-}) => {
+export const BranchList: React.FC<BranchListProps> = ({ branches, onSelect, onBack }) => {
   const { stdout } = useStdout();
   const [selectedIndex, setSelectedIndex] = useState(0);
-  const [filterText, setFilterText] = useState("");
+  const [filterText, setFilterText] = useState('');
   const [filterMode, setFilterMode] = useState(false);
 
   // Calculate visible items based on terminal height
@@ -150,9 +145,7 @@ export const BranchList: React.FC<BranchListProps> = ({
   // Filter branches
   const filteredBranches = useMemo(() => {
     if (!filterText) return branches;
-    return branches.filter(b =>
-      b.name.toLowerCase().includes(filterText.toLowerCase())
-    );
+    return branches.filter((b) => b.name.toLowerCase().includes(filterText.toLowerCase()));
   }, [branches, filterText]);
 
   // Calculate scroll offset
@@ -163,16 +156,13 @@ export const BranchList: React.FC<BranchListProps> = ({
     return Math.min(offset, maxOffset);
   }, [selectedIndex, visibleCount, filteredBranches.length]);
 
-  const visibleBranches = filteredBranches.slice(
-    scrollOffset,
-    scrollOffset + visibleCount
-  );
+  const visibleBranches = filteredBranches.slice(scrollOffset, scrollOffset + visibleCount);
 
   useInput((input, key) => {
     if (filterMode) {
       if (key.escape) {
         setFilterMode(false);
-        setFilterText("");
+        setFilterText('');
         return;
       }
       if (key.return) {
@@ -181,11 +171,11 @@ export const BranchList: React.FC<BranchListProps> = ({
         return;
       }
       if (key.backspace) {
-        setFilterText(prev => prev.slice(0, -1));
+        setFilterText((prev) => prev.slice(0, -1));
         return;
       }
       if (input && input.length === 1 && !key.ctrl) {
-        setFilterText(prev => prev + input);
+        setFilterText((prev) => prev + input);
       }
       return;
     }
@@ -194,17 +184,15 @@ export const BranchList: React.FC<BranchListProps> = ({
       onBack();
       return;
     }
-    if (input === "/") {
+    if (input === '/') {
       setFilterMode(true);
       return;
     }
     if (key.upArrow) {
-      setSelectedIndex(prev => Math.max(0, prev - 1));
+      setSelectedIndex((prev) => Math.max(0, prev - 1));
     }
     if (key.downArrow) {
-      setSelectedIndex(prev =>
-        Math.min(filteredBranches.length - 1, prev + 1)
-      );
+      setSelectedIndex((prev) => Math.min(filteredBranches.length - 1, prev + 1));
     }
     if (key.return && filteredBranches[selectedIndex]) {
       onSelect(filteredBranches[selectedIndex]);
@@ -215,7 +203,9 @@ export const BranchList: React.FC<BranchListProps> = ({
     <Box flexDirection="column" padding={1}>
       {/* Header */}
       <Box marginBottom={1}>
-        <Text bold color="cyan">Branches</Text>
+        <Text bold color="cyan">
+          Branches
+        </Text>
         <Text dimColor> ({filteredBranches.length})</Text>
       </Box>
 
@@ -236,17 +226,12 @@ export const BranchList: React.FC<BranchListProps> = ({
 
           return (
             <Box key={branch.name}>
-              <Text
-                color={branch.current ? "green" : undefined}
-                inverse={isSelected}
-              >
-                {isSelected ? "❯ " : "  "}
-                {branch.current ? "* " : "  "}
+              <Text color={branch.current ? 'green' : undefined} inverse={isSelected}>
+                {isSelected ? '❯ ' : '  '}
+                {branch.current ? '* ' : '  '}
                 {branch.name}
               </Text>
-              {branch.upstream && (
-                <Text dimColor> → {branch.upstream}</Text>
-              )}
+              {branch.upstream && <Text dimColor> → {branch.upstream}</Text>}
             </Box>
           );
         })}
@@ -254,9 +239,7 @@ export const BranchList: React.FC<BranchListProps> = ({
 
       {/* Footer */}
       <Box marginTop={1} borderStyle="single" borderColor="gray" padding={1}>
-        <Text dimColor>
-          ↑↓ Navigate • Enter Select • / Filter • Esc Back
-        </Text>
+        <Text dimColor>↑↓ Navigate • Enter Select • / Filter • Esc Back</Text>
       </Box>
     </Box>
   );
@@ -266,20 +249,17 @@ export const BranchList: React.FC<BranchListProps> = ({
 ## Progress Indicator
 
 ```typescript
-import React, { useState, useEffect, useRef } from "react";
-import { Box, Text } from "ink";
+import React, { useEffect, useRef, useState } from 'react';
+import { Box, Text } from 'ink';
 
 interface ProgressIndicatorProps {
   tasks: string[];
   onComplete: () => void;
 }
 
-const SPINNER_FRAMES = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
+const SPINNER_FRAMES = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏'];
 
-export const ProgressIndicator: React.FC<ProgressIndicatorProps> = ({
-  tasks,
-  onComplete,
-}) => {
+export const ProgressIndicator: React.FC<ProgressIndicatorProps> = ({ tasks, onComplete }) => {
   const [currentTask, setCurrentTask] = useState(0);
   const [completedTasks, setCompletedTasks] = useState<Set<number>>(new Set());
   const [spinnerFrame, setSpinnerFrame] = useState(0);
@@ -288,7 +268,7 @@ export const ProgressIndicator: React.FC<ProgressIndicatorProps> = ({
   // Spinner animation
   useEffect(() => {
     const timer = setInterval(() => {
-      setSpinnerFrame(prev => (prev + 1) % SPINNER_FRAMES.length);
+      setSpinnerFrame((prev) => (prev + 1) % SPINNER_FRAMES.length);
     }, 80);
     return () => clearInterval(timer);
   }, []);
@@ -301,8 +281,8 @@ export const ProgressIndicator: React.FC<ProgressIndicatorProps> = ({
     }
 
     const timer = setTimeout(() => {
-      setCompletedTasks(prev => new Set([...prev, currentTask]));
-      setCurrentTask(prev => prev + 1);
+      setCompletedTasks((prev) => new Set([...prev, currentTask]));
+      setCurrentTask((prev) => prev + 1);
     }, 1000 + Math.random() * 2000);
 
     return () => clearTimeout(timer);
@@ -319,12 +299,8 @@ export const ProgressIndicator: React.FC<ProgressIndicatorProps> = ({
 
       {/* Progress bar */}
       <Box marginBottom={1}>
-        <Text color="green">
-          {"█".repeat(Math.floor(progress / 5))}
-        </Text>
-        <Text color="gray">
-          {"░".repeat(20 - Math.floor(progress / 5))}
-        </Text>
+        <Text color="green">{'█'.repeat(Math.floor(progress / 5))}</Text>
+        <Text color="gray">{'░'.repeat(20 - Math.floor(progress / 5))}</Text>
         <Text> {progress.toFixed(0)}%</Text>
       </Box>
 
@@ -337,9 +313,7 @@ export const ProgressIndicator: React.FC<ProgressIndicatorProps> = ({
           return (
             <Box key={i}>
               {isCompleted && <Text color="green">✓ </Text>}
-              {isCurrent && (
-                <Text color="cyan">{SPINNER_FRAMES[spinnerFrame]} </Text>
-              )}
+              {isCurrent && <Text color="cyan">{SPINNER_FRAMES[spinnerFrame]} </Text>}
               {!isCompleted && !isCurrent && <Text dimColor>○ </Text>}
               <Text dimColor={!isCompleted && !isCurrent}>{task}</Text>
             </Box>
@@ -361,8 +335,8 @@ export const ProgressIndicator: React.FC<ProgressIndicatorProps> = ({
 ## Reusable Select Component
 
 ```typescript
-import React, { useState, useMemo } from "react";
-import { Box, Text, useInput } from "ink";
+import React, { useMemo, useState } from 'react';
+import { Box, Text, useInput } from 'ink';
 
 interface SelectItem<T> {
   label: string;
@@ -379,10 +353,7 @@ interface SelectProps<T> {
   disabled?: boolean;
 }
 
-function arePropsEqual<T>(
-  prev: SelectProps<T>,
-  next: SelectProps<T>
-): boolean {
+function arePropsEqual<T>(prev: SelectProps<T>, next: SelectProps<T>): boolean {
   if (prev.items.length !== next.items.length) return false;
   if (prev.value !== next.value) return false;
   if (prev.disabled !== next.disabled) return false;
@@ -393,23 +364,16 @@ function arePropsEqual<T>(
   return true;
 }
 
-function SelectComponent<T>({
-  items,
-  value,
-  onChange,
-  defaultValue,
-  onSelect,
-  disabled = false,
-}: SelectProps<T>) {
+function SelectComponent<T>({ items, value, onChange, defaultValue, onSelect, disabled = false }: SelectProps<T>) {
   const isControlled = value !== undefined;
   const [internalIndex, setInternalIndex] = useState(() => {
     const initial = isControlled ? value : defaultValue;
-    return items.findIndex(item => item.value === initial);
+    return items.findIndex((item) => item.value === initial);
   });
 
   const selectedIndex = useMemo(() => {
     if (isControlled) {
-      return items.findIndex(item => item.value === value);
+      return items.findIndex((item) => item.value === value);
     }
     return internalIndex;
   }, [isControlled, items, value, internalIndex]);
@@ -442,11 +406,11 @@ function SelectComponent<T>({
       {items.map((item, index) => (
         <Box key={String(item.value)}>
           <Text
-            color={item.disabled ? "gray" : index === selectedIndex ? "green" : undefined}
+            color={item.disabled ? 'gray' : index === selectedIndex ? 'green' : undefined}
             inverse={index === selectedIndex}
             dimColor={item.disabled}
           >
-            {index === selectedIndex ? "❯ " : "  "}
+            {index === selectedIndex ? '❯ ' : '  '}
             {item.label}
           </Text>
         </Box>

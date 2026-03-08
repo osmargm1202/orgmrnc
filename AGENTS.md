@@ -20,14 +20,14 @@ La intención es evolucionar esta base hacia una TUI más completa (múltiples p
 
 ## 2. Stack técnico principal
 
-| Área        | Tecnología |
-|------------|------------|
-| Lenguaje   | TypeScript (ESM) |
-| Runtime    | Node.js (scripts en `package.json`) |
-| UI CLI     | `ink` `^6.8.0` (solo Ink, sin librerías extra de UI) |
-| Build      | `tsup` |
-| Dev        | `tsx --watch` para modo desarrollo |
-| Lint/Format | `prettier`, `eslint` (React + hooks) |
+| Área        | Tecnología                                           |
+| ----------- | ---------------------------------------------------- |
+| Lenguaje    | TypeScript (ESM)                                     |
+| Runtime     | Node.js (scripts en `package.json`)                  |
+| UI CLI      | `ink` `^6.8.0` (solo Ink, sin librerías extra de UI) |
+| Build       | `tsup`                                               |
+| Dev         | `tsx --watch` para modo desarrollo                   |
+| Lint/Format | `prettier`, `eslint` (React + hooks)                 |
 
 Scripts relevantes en `orgmrnc/package.json`:
 
@@ -131,4 +131,3 @@ Lineamientos para agentes cuando se conecte la TUI a estos datos:
    - Mantener la navegación simple y coherente con los patrones recomendados en la skill.
 
 Con esto, cualquier agente (humano o automático) debería poder extender la TUI de manera consistente, aprovechando Ink.js y las guías existentes.
-

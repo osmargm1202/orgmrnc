@@ -11,14 +11,14 @@ Terminal applications must adapt to varying terminal sizes. Unlike web browsers,
 Ink provides `useStdout` for accessing terminal dimensions:
 
 ```typescript
-import { useStdout } from "ink";
+import { useStdout } from 'ink';
 
 export function useTerminalSize() {
   const { stdout } = useStdout();
 
   return {
     columns: stdout?.columns ?? 80,
-    rows: stdout?.rows ?? 24,
+    rows: stdout?.rows ?? 24
   };
 }
 ```
@@ -37,7 +37,7 @@ export function useTerminalSize(defaults = { columns: 80, rows: 24 }) {
 
   return {
     columns: stdout.columns ?? defaults.columns,
-    rows: stdout.rows ?? defaults.rows,
+    rows: stdout.rows ?? defaults.rows
   };
 }
 ```
@@ -47,8 +47,8 @@ export function useTerminalSize(defaults = { columns: 80, rows: 24 }) {
 Calculate content area height:
 
 ```typescript
-const HEADER_LINES = 3;  // Logo + title + blank
-const FOOTER_LINES = 2;  // Help text + status
+const HEADER_LINES = 3; // Logo + title + blank
+const FOOTER_LINES = 2; // Help text + status
 
 export const MainScreen: React.FC = () => {
   const { rows } = useTerminalSize();
@@ -74,10 +74,10 @@ export const MainScreen: React.FC = () => {
 The `string-width` library (v8+) sometimes miscalculates emoji widths:
 
 ```typescript
-import stringWidth from "string-width";
+import stringWidth from 'string-width';
 
 // Problem: Some emojis report incorrect widths
-stringWidth("🔥"); // May return 1 instead of 2
+stringWidth('🔥'); // May return 1 instead of 2
 ```
 
 ### WIDTH_OVERRIDES Pattern
@@ -87,23 +87,23 @@ Create a lookup table for known problematic characters:
 ```typescript
 const WIDTH_OVERRIDES: Record<string, number> = {
   // Status icons
-  "⚡": 1,
-  "✨": 1,
-  "🐛": 1,
-  "🔥": 1,
-  "🚀": 1,
+  '⚡': 1,
+  '✨': 1,
+  '🐛': 1,
+  '🔥': 1,
+  '🚀': 1,
   // Indicators
-  "🟢": 1,
-  "🟠": 1,
-  "🔴": 1,
-  "✅": 1,
-  "❌": 1,
-  "⚠️": 1,
+  '🟢': 1,
+  '🟠': 1,
+  '🔴': 1,
+  '✅': 1,
+  '❌': 1,
+  '⚠️': 1,
   // Arrows
-  "→": 1,
-  "←": 1,
-  "↑": 1,
-  "↓": 1,
+  '→': 1,
+  '←': 1,
+  '↑': 1,
+  '↓': 1
 };
 
 export function getDisplayWidth(text: string): number {
@@ -133,11 +133,7 @@ export function getIconWidth(icon: string): number {
 Truncate text to fit within a specified width:
 
 ```typescript
-export function truncateToWidth(
-  text: string,
-  maxWidth: number,
-  suffix = "…"
-): string {
+export function truncateToWidth(text: string, maxWidth: number, suffix = '…'): string {
   const textWidth = getDisplayWidth(text);
 
   if (textWidth <= maxWidth) {
@@ -151,7 +147,7 @@ export function truncateToWidth(
     return suffix.slice(0, maxWidth);
   }
 
-  let result = "";
+  let result = '';
   let currentWidth = 0;
 
   for (const char of text) {
@@ -170,8 +166,8 @@ export function truncateToWidth(
 ### TruncatedText Component
 
 ```typescript
-import React from "react";
-import { Text } from "ink";
+import React from 'react';
+import { Text } from 'ink';
 
 interface TruncatedTextProps {
   children: string;
@@ -179,11 +175,7 @@ interface TruncatedTextProps {
   suffix?: string;
 }
 
-export const TruncatedText: React.FC<TruncatedTextProps> = ({
-  children,
-  maxWidth,
-  suffix = "…",
-}) => {
+export const TruncatedText: React.FC<TruncatedTextProps> = ({ children, maxWidth, suffix = '…' }) => {
   const truncated = truncateToWidth(children, maxWidth, suffix);
   return <Text>{truncated}</Text>;
 };
@@ -196,9 +188,7 @@ Leave margin for terminal edges:
 ```typescript
 const SAFE_MARGIN = 2; // Characters from edge
 
-export const ResponsiveBox: React.FC<{ children: React.ReactNode }> = ({
-  children,
-}) => {
+export const ResponsiveBox: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { columns } = useTerminalSize();
   const safeWidth = columns - SAFE_MARGIN * 2;
 
@@ -245,12 +235,12 @@ export const ListItem: React.FC<{
 ### Breakpoint-Based Layout
 
 ```typescript
-type LayoutMode = "compact" | "normal" | "wide";
+type LayoutMode = 'compact' | 'normal' | 'wide';
 
 function getLayoutMode(columns: number): LayoutMode {
-  if (columns < 80) return "compact";
-  if (columns < 120) return "normal";
-  return "wide";
+  if (columns < 80) return 'compact';
+  if (columns < 120) return 'normal';
+  return 'wide';
 }
 
 export const AdaptiveLayout: React.FC = () => {
@@ -258,9 +248,9 @@ export const AdaptiveLayout: React.FC = () => {
   const mode = getLayoutMode(columns);
 
   return (
-    <Box flexDirection={mode === "compact" ? "column" : "row"}>
-      <MainPanel flex={mode === "wide" ? 2 : 1} />
-      {mode !== "compact" && <SidePanel flex={1} />}
+    <Box flexDirection={mode === 'compact' ? 'column' : 'row'}>
+      <MainPanel flex={mode === 'wide' ? 2 : 1} />
+      {mode !== 'compact' && <SidePanel flex={1} />}
     </Box>
   );
 };
@@ -297,10 +287,7 @@ export const ScrollableList: React.FC<{
   return (
     <Box flexDirection="column" height={visibleCount}>
       {visibleItems.map((item, i) => (
-        <Text
-          key={startIndex + i}
-          inverse={startIndex + i === selectedIndex}
-        >
+        <Text key={startIndex + i} inverse={startIndex + i === selectedIndex}>
           {item}
         </Text>
       ))}

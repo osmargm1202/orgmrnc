@@ -21,7 +21,7 @@ const [branchMap, setBranchMap] = useState<Map<string, Branch>>(new Map());
 
 // Update single branch
 const updateBranch = (name: string, updates: Partial<Branch>) => {
-  setBranchMap(prev => {
+  setBranchMap((prev) => {
     const newMap = new Map(prev);
     const existing = newMap.get(name);
     if (existing) {
@@ -33,7 +33,7 @@ const updateBranch = (name: string, updates: Partial<Branch>) => {
 
 // Batch update
 const updateBranches = (updates: Array<[string, Partial<Branch>]>) => {
-  setBranchMap(prev => {
+  setBranchMap((prev) => {
     const newMap = new Map(prev);
     for (const [name, update] of updates) {
       const existing = newMap.get(name);
@@ -51,24 +51,22 @@ const updateBranches = (updates: Array<[string, Partial<Branch>]>) => {
 Use content hashes for efficient memoization:
 
 ```typescript
-import { useMemo } from "react";
+import { useMemo } from 'react';
 
 const branchList = useMemo(() => {
-  return Array.from(branchMap.values()).sort((a, b) =>
-    a.name.localeCompare(b.name)
-  );
+  return Array.from(branchMap.values()).sort((a, b) => a.name.localeCompare(b.name));
 }, [branchMap]);
 
 // Hash for deep comparison
 const branchHash = useMemo(() => {
   return Array.from(branchMap.entries())
-    .map(([k, v]) => `${k}:${v.current}:${v.upstream ?? ""}`)
-    .join("|");
+    .map(([k, v]) => `${k}:${v.current}:${v.upstream ?? ''}`)
+    .join('|');
 }, [branchMap]);
 
 // Use hash in dependent computations
 const processedBranches = useMemo(() => {
-  return branchList.filter(b => !b.name.startsWith("_"));
+  return branchList.filter((b) => !b.name.startsWith('_'));
 }, [branchHash]); // Uses hash instead of full object
 ```
 
@@ -87,13 +85,7 @@ interface SelectProps<T> {
   onSelect?: (value: T) => void;
 }
 
-export function Select<T>({
-  items,
-  value,
-  onChange,
-  defaultValue,
-  onSelect,
-}: SelectProps<T>) {
+export function Select<T>({ items, value, onChange, defaultValue, onSelect }: SelectProps<T>) {
   const isControlled = value !== undefined;
   const [internalValue, setInternalValue] = useState(defaultValue);
 
@@ -109,7 +101,7 @@ export function Select<T>({
   };
 
   // Unified update function works for both modes
-  const selectedIndex = items.findIndex(item => item.value === currentValue);
+  const selectedIndex = items.findIndex((item) => item.value === currentValue);
 
   // ... rest of implementation
 }
@@ -124,10 +116,10 @@ const [selectedIndex, setSelectedIndex] = useState(0);
 
 useInput((input, key) => {
   if (key.upArrow) {
-    setSelectedIndex(prev => Math.max(0, prev - 1));
+    setSelectedIndex((prev) => Math.max(0, prev - 1));
   }
   if (key.downArrow) {
-    setSelectedIndex(prev => Math.min(items.length - 1, prev + 1));
+    setSelectedIndex((prev) => Math.min(items.length - 1, prev + 1));
   }
 });
 ```
@@ -138,7 +130,7 @@ useInput((input, key) => {
 const [selectedItems, setSelectedItems] = useState<Set<string>>(new Set());
 
 const toggleSelection = (id: string) => {
-  setSelectedItems(prev => {
+  setSelectedItems((prev) => {
     const newSet = new Set(prev);
     if (newSet.has(id)) {
       newSet.delete(id);
@@ -150,7 +142,7 @@ const toggleSelection = (id: string) => {
 };
 
 const selectAll = () => {
-  setSelectedItems(new Set(items.map(item => item.id)));
+  setSelectedItems(new Set(items.map((item) => item.id)));
 };
 
 const clearSelection = () => {
@@ -197,7 +189,7 @@ Add timeout to async operations:
 export async function withTimeout<T>(
   promise: Promise<T>,
   timeoutMs: number,
-  timeoutMessage = "Operation timed out"
+  timeoutMessage = 'Operation timed out'
 ): Promise<T> {
   let timeoutId: NodeJS.Timeout;
 
@@ -215,11 +207,7 @@ export async function withTimeout<T>(
 }
 
 // Usage
-const result = await withTimeout(
-  fetchBranches(),
-  5000,
-  "Failed to fetch branches within 5 seconds"
-);
+const result = await withTimeout(fetchBranches(), 5000, 'Failed to fetch branches within 5 seconds');
 ```
 
 ## Loading States
@@ -227,7 +215,7 @@ const result = await withTimeout(
 ### Unified Loading State
 
 ```typescript
-type LoadingState = "idle" | "loading" | "success" | "error";
+type LoadingState = 'idle' | 'loading' | 'success' | 'error';
 
 interface AsyncState<T> {
   state: LoadingState;
@@ -235,26 +223,24 @@ interface AsyncState<T> {
   error: string | null;
 }
 
-function useAsyncData<T>(
-  fetcher: () => Promise<T>
-): AsyncState<T> & { refetch: () => void } {
+function useAsyncData<T>(fetcher: () => Promise<T>): AsyncState<T> & { refetch: () => void } {
   const [state, setState] = useState<AsyncState<T>>({
-    state: "idle",
+    state: 'idle',
     data: null,
-    error: null,
+    error: null
   });
 
   const fetch = async () => {
-    setState(prev => ({ ...prev, state: "loading", error: null }));
+    setState((prev) => ({ ...prev, state: 'loading', error: null }));
 
     try {
       const data = await fetcher();
-      setState({ state: "success", data, error: null });
+      setState({ state: 'success', data, error: null });
     } catch (error) {
-      setState(prev => ({
+      setState((prev) => ({
         ...prev,
-        state: "error",
-        error: error.message,
+        state: 'error',
+        error: error.message
       }));
     }
   };
@@ -281,7 +267,7 @@ interface ItemState {
 const [itemStates, setItemStates] = useState<Map<string, ItemState>>(new Map());
 
 const setItemLoading = (id: string) => {
-  setItemStates(prev => {
+  setItemStates((prev) => {
     const newMap = new Map(prev);
     newMap.set(id, { loading: true, success: false, error: null });
     return newMap;
@@ -289,7 +275,7 @@ const setItemLoading = (id: string) => {
 };
 
 const setItemSuccess = (id: string) => {
-  setItemStates(prev => {
+  setItemStates((prev) => {
     const newMap = new Map(prev);
     newMap.set(id, { loading: false, success: true, error: null });
     return newMap;
@@ -297,7 +283,7 @@ const setItemSuccess = (id: string) => {
 };
 
 const setItemError = (id: string, error: string) => {
-  setItemStates(prev => {
+  setItemStates((prev) => {
     const newMap = new Map(prev);
     newMap.set(id, { loading: false, success: false, error });
     return newMap;

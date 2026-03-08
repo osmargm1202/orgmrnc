@@ -11,17 +11,15 @@ CLI applications need to feel responsive. Unlike web apps, terminal UIs have lim
 ### Basic React.memo
 
 ```typescript
-import React from "react";
-import { Text } from "ink";
+import React from 'react';
+import { Text } from 'ink';
 
 interface ItemProps {
   name: string;
   selected: boolean;
 }
 
-const ItemComponent: React.FC<ItemProps> = ({ name, selected }) => (
-  <Text inverse={selected}>{name}</Text>
-);
+const ItemComponent: React.FC<ItemProps> = ({ name, selected }) => <Text inverse={selected}>{name}</Text>;
 
 // Shallow comparison - good for primitive props
 export const Item = React.memo(ItemComponent);
@@ -39,10 +37,7 @@ interface ListItemProps<T> {
   renderItem?: (item: T) => React.ReactNode;
 }
 
-function arePropsEqual<T>(
-  prev: ListItemProps<T>,
-  next: ListItemProps<T>
-): boolean {
+function arePropsEqual<T>(prev: ListItemProps<T>, next: ListItemProps<T>): boolean {
   // Compare by identity for selected state
   if (prev.selected !== next.selected) return false;
 
@@ -70,10 +65,7 @@ interface SelectProps<T> {
   onChange: (index: number) => void;
 }
 
-function areSelectPropsEqual<T>(
-  prev: SelectProps<T>,
-  next: SelectProps<T>
-): boolean {
+function areSelectPropsEqual<T>(prev: SelectProps<T>, next: SelectProps<T>): boolean {
   // Check array length first (fast path)
   if (prev.items.length !== next.items.length) return false;
 
@@ -98,24 +90,25 @@ export const Select = React.memo(SelectComponent, areSelectPropsEqual);
 ### Memoize Expensive Computations
 
 ```typescript
-import { useMemo } from "react";
+import { useMemo } from 'react';
 
 const filteredItems = useMemo(() => {
-  return items
-    .filter(item => item.name.includes(searchTerm))
-    .sort((a, b) => a.name.localeCompare(b.name));
+  return items.filter((item) => item.name.includes(searchTerm)).sort((a, b) => a.name.localeCompare(b.name));
 }, [items, searchTerm]);
 ```
 
 ### Memoize Callbacks
 
 ```typescript
-import { useCallback } from "react";
+import { useCallback } from 'react';
 
-const handleSelect = useCallback((index: number) => {
-  setSelectedIndex(index);
-  onSelect?.(items[index]);
-}, [items, onSelect]);
+const handleSelect = useCallback(
+  (index: number) => {
+    setSelectedIndex(index);
+    onSelect?.(items[index]);
+  },
+  [items, onSelect]
+);
 ```
 
 ### Content-Based Dependencies
@@ -124,19 +117,16 @@ Use computed values for dependency arrays:
 
 ```typescript
 // Bad: Reference changes every render
-const items = fetchedData.map(d => ({ label: d.name, value: d.id }));
+const items = fetchedData.map((d) => ({ label: d.name, value: d.id }));
 
 // Good: Use content-based hash
-const itemsHash = useMemo(
-  () => fetchedData.map(d => `${d.id}:${d.name}`).join("|"),
-  [fetchedData]
-);
+const itemsHash = useMemo(() => fetchedData.map((d) => `${d.id}:${d.name}`).join('|'), [fetchedData]);
 
 const processedItems = useMemo(() => {
-  return fetchedData.map(d => ({
+  return fetchedData.map((d) => ({
     label: d.name,
     value: d.id,
-    processed: true,
+    processed: true
   }));
 }, [itemsHash]); // Stable dependency
 ```
@@ -154,7 +144,7 @@ const Parent: React.FC = () => {
 
   useEffect(() => {
     const timer = setInterval(() => {
-      setFrameIndex(i => (i + 1) % FRAMES.length);
+      setFrameIndex((i) => (i + 1) % FRAMES.length);
     }, 80);
     return () => clearInterval(timer);
   }, []);
@@ -177,7 +167,7 @@ const Spinner: React.FC = () => {
 
   useEffect(() => {
     const timer = setInterval(() => {
-      setFrameIndex(i => (i + 1) % FRAMES.length);
+      setFrameIndex((i) => (i + 1) % FRAMES.length);
     }, 80);
     return () => clearInterval(timer);
   }, []);
@@ -201,10 +191,7 @@ const Parent: React.FC = () => {
 
 ```typescript
 // Bad: Entire list re-renders on selection change
-const List: React.FC<{ items: Item[]; selected: number }> = ({
-  items,
-  selected,
-}) => (
+const List: React.FC<{ items: Item[]; selected: number }> = ({ items, selected }) => (
   <Box flexDirection="column">
     {items.map((item, i) => (
       <Text key={item.id} inverse={i === selected}>
@@ -219,16 +206,11 @@ const List: React.FC<{ items: Item[]; selected: number }> = ({
 
 ```typescript
 // Good: Only affected rows re-render
-const ListRow = React.memo<{ item: Item; selected: boolean }>(
-  ({ item, selected }) => (
-    <Text inverse={selected}>{item.name}</Text>
-  )
-);
+const ListRow = React.memo<{ item: Item; selected: boolean }>(({ item, selected }) => (
+  <Text inverse={selected}>{item.name}</Text>
+));
 
-const List: React.FC<{ items: Item[]; selected: number }> = ({
-  items,
-  selected,
-}) => (
+const List: React.FC<{ items: Item[]; selected: number }> = ({ items, selected }) => (
   <Box flexDirection="column">
     {items.map((item, i) => (
       <ListRow key={item.id} item={item} selected={i === selected} />
@@ -249,12 +231,7 @@ interface VirtualListProps<T> {
   renderItem: (item: T, index: number, selected: boolean) => React.ReactNode;
 }
 
-export function VirtualList<T>({
-  items,
-  visibleCount,
-  selectedIndex,
-  renderItem,
-}: VirtualListProps<T>) {
+export function VirtualList<T>({ items, visibleCount, selectedIndex, renderItem }: VirtualListProps<T>) {
   // Calculate visible window
   const halfVisible = Math.floor(visibleCount / 2);
   let startIndex = Math.max(0, selectedIndex - halfVisible);
@@ -282,7 +259,7 @@ export function VirtualList<T>({
 Prevent rapid state changes:
 
 ```typescript
-import { useState, useRef, useCallback } from "react";
+import { useCallback, useRef, useState } from 'react';
 
 function useDebounce<T>(value: T, delay: number): T {
   const [debouncedValue, setDebouncedValue] = useState(value);
@@ -304,13 +281,10 @@ function useDebounce<T>(value: T, delay: number): T {
 }
 
 // Usage: Debounce search input
-const [searchTerm, setSearchTerm] = useState("");
+const [searchTerm, setSearchTerm] = useState('');
 const debouncedSearch = useDebounce(searchTerm, 300);
 
-const filteredItems = useMemo(
-  () => items.filter(i => i.name.includes(debouncedSearch)),
-  [items, debouncedSearch]
-);
+const filteredItems = useMemo(() => items.filter((i) => i.name.includes(debouncedSearch)), [items, debouncedSearch]);
 ```
 
 ## Profiling and Debugging

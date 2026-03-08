@@ -38,7 +38,7 @@ class UserProfile extends React.Component {
 **Modern Pattern**:
 
 ```typescript
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
 const UserProfile = () => {
   const [loading, setLoading] = useState(true);
@@ -160,13 +160,14 @@ Utilities.log('Hello');
 **Modern (ES modules)**:
 
 ```typescript
+// other-file.ts
+import { log } from './utils';
+
 // utils.ts
 export function log(msg: string) {
   console.log(msg);
 }
 
-// other-file.ts
-import { log } from './utils';
 log('Hello');
 ```
 
@@ -263,7 +264,7 @@ const isPast = moment(date).isBefore(moment());
 **Modern (date-fns)**:
 
 ```javascript
-import { format, addDays, isBefore } from 'date-fns';
+import { addDays, format, isBefore } from 'date-fns';
 
 const formatted = format(new Date(), 'yyyy-MM-dd');
 const future = addDays(new Date(), 7);
@@ -280,22 +281,22 @@ Many lodash utilities now have native equivalents:
 import _ from 'lodash';
 
 const unique = _.uniq([1, 2, 2, 3]);
-const mapped = _.map(array, item => item.value);
-const filtered = _.filter(array, item => item.active);
+const mapped = _.map(array, (item) => item.value);
+const filtered = _.filter(array, (item) => item.active);
 ```
 
 **Modern (native)**:
 
 ```javascript
 const unique = [...new Set([1, 2, 2, 3])];
-const mapped = array.map(item => item.value);
-const filtered = array.filter(item => item.active);
+const mapped = array.map((item) => item.value);
+const filtered = array.filter((item) => item.active);
 ```
 
 **Keep lodash for**:
 
 ```javascript
-import { debounce, throttle, cloneDeep } from 'lodash';
+import { cloneDeep, debounce, throttle } from 'lodash';
 
 // These don't have good native equivalents
 const debouncedFn = debounce(handler, 300);
@@ -318,7 +319,7 @@ export default {
       this.count++;
     }
   }
-}
+};
 ```
 
 **Modern (Vue 3 Composition API)**:
@@ -333,7 +334,7 @@ export default {
 
     return { count, increment };
   }
-}
+};
 ```
 
 ### Angular Deprecated Features

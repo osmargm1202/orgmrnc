@@ -11,12 +11,7 @@ Multi-screen navigation in CLI applications follows a stack-based model, similar
 Define all possible screens as a union type:
 
 ```typescript
-export type ScreenType =
-  | "main-menu"
-  | "branch-list"
-  | "branch-creator"
-  | "settings"
-  | "help";
+export type ScreenType = 'main-menu' | 'branch-list' | 'branch-creator' | 'settings' | 'help';
 ```
 
 ## useScreenState Hook
@@ -24,7 +19,7 @@ export type ScreenType =
 Create a reusable hook for screen stack management:
 
 ```typescript
-import { useState, useCallback } from "react";
+import { useCallback, useState } from 'react';
 
 export function useScreenState<T extends string>(initialScreen: T) {
   const [screenStack, setScreenStack] = useState<T[]>([initialScreen]);
@@ -32,18 +27,21 @@ export function useScreenState<T extends string>(initialScreen: T) {
   const currentScreen = screenStack[screenStack.length - 1];
 
   const navigateTo = useCallback((screen: T) => {
-    setScreenStack(prev => [...prev, screen]);
+    setScreenStack((prev) => [...prev, screen]);
   }, []);
 
   const goBack = useCallback(() => {
     if (screenStack.length > 1) {
-      setScreenStack(prev => prev.slice(0, -1));
+      setScreenStack((prev) => prev.slice(0, -1));
     }
   }, [screenStack.length]);
 
-  const reset = useCallback((screen?: T) => {
-    setScreenStack([screen ?? initialScreen]);
-  }, [initialScreen]);
+  const reset = useCallback(
+    (screen?: T) => {
+      setScreenStack([screen ?? initialScreen]);
+    },
+    [initialScreen]
+  );
 
   const canGoBack = screenStack.length > 1;
 
@@ -53,7 +51,7 @@ export function useScreenState<T extends string>(initialScreen: T) {
     navigateTo,
     goBack,
     reset,
-    canGoBack,
+    canGoBack
   };
 }
 ```
@@ -63,33 +61,24 @@ export function useScreenState<T extends string>(initialScreen: T) {
 Use switch-case for screen rendering:
 
 ```typescript
-import React from "react";
-import { Box } from "ink";
-import { useScreenState } from "../hooks/useScreenState";
-import { MainMenuScreen } from "./screens/MainMenuScreen";
-import { BranchListScreen } from "./screens/BranchListScreen";
-import { SettingsScreen } from "./screens/SettingsScreen";
+import React from 'react';
+import { Box } from 'ink';
+import { useScreenState } from '../hooks/useScreenState';
+import { BranchListScreen } from './screens/BranchListScreen';
+import { MainMenuScreen } from './screens/MainMenuScreen';
+import { SettingsScreen } from './screens/SettingsScreen';
 
-type ScreenType = "main-menu" | "branch-list" | "settings";
+type ScreenType = 'main-menu' | 'branch-list' | 'settings';
 
 export const App: React.FC = () => {
-  const {
-    currentScreen,
-    navigateTo,
-    goBack,
-    canGoBack,
-  } = useScreenState<ScreenType>("main-menu");
+  const { currentScreen, navigateTo, goBack, canGoBack } = useScreenState<ScreenType>('main-menu');
 
   const renderScreen = () => {
     switch (currentScreen) {
-      case "main-menu":
-        return (
-          <MainMenuScreen
-            onSelect={(item) => navigateTo(item as ScreenType)}
-          />
-        );
+      case 'main-menu':
+        return <MainMenuScreen onSelect={(item) => navigateTo(item as ScreenType)} />;
 
-      case "branch-list":
+      case 'branch-list':
         return (
           <BranchListScreen
             onBack={goBack}
@@ -99,7 +88,7 @@ export const App: React.FC = () => {
           />
         );
 
-      case "settings":
+      case 'settings':
         return (
           <SettingsScreen
             onBack={goBack}
@@ -115,11 +104,7 @@ export const App: React.FC = () => {
     }
   };
 
-  return (
-    <Box flexDirection="column">
-      {renderScreen()}
-    </Box>
-  );
+  return <Box flexDirection="column">{renderScreen()}</Box>;
 };
 ```
 
@@ -134,37 +119,38 @@ interface ScreenState {
 }
 
 export function useScreenStateWithData<T extends string>(initialScreen: T) {
-  const [stack, setStack] = useState<ScreenState[]>([
-    { screen: initialScreen }
-  ]);
+  const [stack, setStack] = useState<ScreenState[]>([{ screen: initialScreen }]);
 
   const current = stack[stack.length - 1];
 
   const navigateTo = useCallback((screen: T, data?: Record<string, unknown>) => {
-    setStack(prev => [...prev, { screen, data }]);
+    setStack((prev) => [...prev, { screen, data }]);
   }, []);
 
-  const goBack = useCallback((returnData?: Record<string, unknown>) => {
-    if (stack.length > 1) {
-      setStack(prev => {
-        const newStack = prev.slice(0, -1);
-        if (returnData) {
-          const last = newStack[newStack.length - 1];
-          newStack[newStack.length - 1] = {
-            ...last,
-            data: { ...last.data, ...returnData }
-          };
-        }
-        return newStack;
-      });
-    }
-  }, [stack.length]);
+  const goBack = useCallback(
+    (returnData?: Record<string, unknown>) => {
+      if (stack.length > 1) {
+        setStack((prev) => {
+          const newStack = prev.slice(0, -1);
+          if (returnData) {
+            const last = newStack[newStack.length - 1];
+            newStack[newStack.length - 1] = {
+              ...last,
+              data: { ...last.data, ...returnData }
+            };
+          }
+          return newStack;
+        });
+      }
+    },
+    [stack.length]
+  );
 
   return {
     currentScreen: current.screen as T,
     screenData: current.data,
     navigateTo,
-    goBack,
+    goBack
   };
 }
 ```
@@ -174,7 +160,7 @@ export function useScreenStateWithData<T extends string>(initialScreen: T) {
 Implement global back navigation:
 
 ```typescript
-import { useInput, useApp } from "ink";
+import { useApp, useInput } from 'ink';
 
 export const ScreenContainer: React.FC<{
   onBack?: () => void;
@@ -191,7 +177,7 @@ export const ScreenContainer: React.FC<{
     }
 
     // Ctrl+C to exit
-    if (key.ctrl && input === "c") {
+    if (key.ctrl && input === 'c') {
       exit();
     }
   });
@@ -205,7 +191,7 @@ export const ScreenContainer: React.FC<{
 For tab-style navigation between screens:
 
 ```typescript
-const SCREENS: ScreenType[] = ["main", "list", "settings"];
+const SCREENS: ScreenType[] = ['main', 'list', 'settings'];
 
 const [currentIndex, setCurrentIndex] = useState(0);
 
@@ -213,14 +199,10 @@ useInput((input, key) => {
   if (key.tab) {
     if (key.shift) {
       // Shift+Tab: previous screen
-      setCurrentIndex(prev =>
-        prev === 0 ? SCREENS.length - 1 : prev - 1
-      );
+      setCurrentIndex((prev) => (prev === 0 ? SCREENS.length - 1 : prev - 1));
     } else {
       // Tab: next screen
-      setCurrentIndex(prev =>
-        prev === SCREENS.length - 1 ? 0 : prev + 1
-      );
+      setCurrentIndex((prev) => (prev === SCREENS.length - 1 ? 0 : prev + 1));
     }
   }
 });

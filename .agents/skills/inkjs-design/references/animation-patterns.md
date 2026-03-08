@@ -11,26 +11,26 @@ CLI animations enhance user experience during loading states and long-running op
 ### Basic Spinner Frames
 
 ```typescript
-const SPINNER_FRAMES = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
+const SPINNER_FRAMES = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏'];
 const SPINNER_INTERVAL = 80; // milliseconds
 ```
 
 ### SpinnerIcon Component
 
 ```typescript
-import React, { useState, useEffect } from "react";
-import { Text } from "ink";
+import React, { useEffect, useState } from 'react';
+import { Text } from 'ink';
 
 interface SpinnerIconProps {
   color?: string;
 }
 
-export const SpinnerIcon: React.FC<SpinnerIconProps> = ({ color = "cyan" }) => {
+export const SpinnerIcon: React.FC<SpinnerIconProps> = ({ color = 'cyan' }) => {
   const [frameIndex, setFrameIndex] = useState(0);
 
   useEffect(() => {
     const timer = setInterval(() => {
-      setFrameIndex(prev => (prev + 1) % SPINNER_FRAMES.length);
+      setFrameIndex((prev) => (prev + 1) % SPINNER_FRAMES.length);
     }, SPINNER_INTERVAL);
 
     return () => clearInterval(timer);
@@ -45,17 +45,14 @@ export const SpinnerIcon: React.FC<SpinnerIconProps> = ({ color = "cyan" }) => {
 Extract animation logic to a reusable hook:
 
 ```typescript
-import { useState, useEffect } from "react";
+import { useEffect, useState } from 'react';
 
-export function useSpinnerFrame(
-  frames: string[] = SPINNER_FRAMES,
-  interval: number = SPINNER_INTERVAL
-): string {
+export function useSpinnerFrame(frames: string[] = SPINNER_FRAMES, interval: number = SPINNER_INTERVAL): string {
   const [frameIndex, setFrameIndex] = useState(0);
 
   useEffect(() => {
     const timer = setInterval(() => {
-      setFrameIndex(prev => (prev + 1) % frames.length);
+      setFrameIndex((prev) => (prev + 1) % frames.length);
     }, interval);
 
     return () => clearInterval(timer);
@@ -79,30 +76,24 @@ const LoadingIndicator: React.FC = () => {
 ### Basic Progress Bar
 
 ```typescript
-import React from "react";
-import { Box, Text } from "ink";
+import React from 'react';
+import { Box, Text } from 'ink';
 
 interface ProgressBarProps {
-  percent: number;  // 0-100
+  percent: number; // 0-100
   width?: number;
   showPercent?: boolean;
 }
 
-export const ProgressBar: React.FC<ProgressBarProps> = ({
-  percent,
-  width = 40,
-  showPercent = true,
-}) => {
+export const ProgressBar: React.FC<ProgressBarProps> = ({ percent, width = 40, showPercent = true }) => {
   const filled = Math.round((percent / 100) * width);
   const empty = width - filled;
 
   return (
     <Box>
-      <Text color="green">{"█".repeat(filled)}</Text>
-      <Text color="gray">{"░".repeat(empty)}</Text>
-      {showPercent && (
-        <Text> {percent.toFixed(0)}%</Text>
-      )}
+      <Text color="green">{'█'.repeat(filled)}</Text>
+      <Text color="gray">{'░'.repeat(empty)}</Text>
+      {showPercent && <Text> {percent.toFixed(0)}%</Text>}
     </Box>
   );
 };
@@ -117,9 +108,7 @@ interface PhaseProgress {
   total: number;
 }
 
-export const PhaseProgressBar: React.FC<{ progress: PhaseProgress }> = ({
-  progress,
-}) => {
+export const PhaseProgressBar: React.FC<{ progress: PhaseProgress }> = ({ progress }) => {
   const percent = (progress.current / progress.total) * 100;
 
   return (
@@ -127,7 +116,10 @@ export const PhaseProgressBar: React.FC<{ progress: PhaseProgress }> = ({
       <Text bold>{progress.phase}</Text>
       <Box>
         <ProgressBar percent={percent} />
-        <Text dimColor> ({progress.current}/{progress.total})</Text>
+        <Text dimColor>
+          {' '}
+          ({progress.current}/{progress.total})
+        </Text>
       </Box>
     </Box>
   );
@@ -137,19 +129,16 @@ export const PhaseProgressBar: React.FC<{ progress: PhaseProgress }> = ({
 ### Progress with Remaining Time
 
 ```typescript
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from 'react';
 
 interface ProgressWithTimeProps {
   current: number;
   total: number;
 }
 
-export const ProgressWithTime: React.FC<ProgressWithTimeProps> = ({
-  current,
-  total,
-}) => {
+export const ProgressWithTime: React.FC<ProgressWithTimeProps> = ({ current, total }) => {
   const startTime = useRef(Date.now());
-  const [remainingTime, setRemainingTime] = useState<string>("");
+  const [remainingTime, setRemainingTime] = useState<string>('');
 
   useEffect(() => {
     if (current === 0) {
@@ -189,25 +178,25 @@ export const ProgressWithTime: React.FC<ProgressWithTimeProps> = ({
 ### Status-Dependent Animation
 
 ```typescript
-type Status = "idle" | "loading" | "success" | "error";
+type Status = 'idle' | 'loading' | 'success' | 'error';
 
 const STATUS_FRAMES: Record<Status, string[]> = {
-  idle: ["○"],
-  loading: ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"],
-  success: ["✓"],
-  error: ["✗"],
+  idle: ['○'],
+  loading: ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏'],
+  success: ['✓'],
+  error: ['✗']
 };
 
 const STATUS_COLORS: Record<Status, string> = {
-  idle: "gray",
-  loading: "cyan",
-  success: "green",
-  error: "red",
+  idle: 'gray',
+  loading: 'cyan',
+  success: 'green',
+  error: 'red'
 };
 
 export const StatusIcon: React.FC<{ status: Status }> = ({ status }) => {
   const frames = STATUS_FRAMES[status];
-  const frame = useSpinnerFrame(frames, status === "loading" ? 80 : 1000);
+  const frame = useSpinnerFrame(frames, status === 'loading' ? 80 : 1000);
 
   return <Text color={STATUS_COLORS[status]}>{frame}</Text>;
 };
@@ -224,7 +213,7 @@ export const TypedText: React.FC<{ text: string }> = ({ text }) => {
   useEffect(() => {
     if (visibleLength < text.length) {
       const timer = setTimeout(() => {
-        setVisibleLength(prev => prev + 1);
+        setVisibleLength((prev) => prev + 1);
       }, TYPING_INTERVAL);
       return () => clearTimeout(timer);
     }
@@ -275,7 +264,7 @@ export const ConditionalSpinner: React.FC<{ active: boolean }> = ({ active }) =>
     if (!active) return;
 
     const timer = setInterval(() => {
-      setFrameIndex(prev => (prev + 1) % SPINNER_FRAMES.length);
+      setFrameIndex((prev) => (prev + 1) % SPINNER_FRAMES.length);
     }, SPINNER_INTERVAL);
 
     return () => clearInterval(timer);

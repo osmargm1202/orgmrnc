@@ -9,13 +9,13 @@ Keyboard input is the primary interaction method in CLI applications. Ink.js pro
 ## useInput Basics
 
 ```typescript
-import { useInput, useApp } from "ink";
+import { useApp, useInput } from 'ink';
 
 const MyComponent: React.FC = () => {
   const { exit } = useApp();
 
   useInput((input, key) => {
-    if (input === "q") {
+    if (input === 'q') {
       exit();
     }
 
@@ -53,7 +53,7 @@ interface Key {
   tab: boolean;
   backspace: boolean;
   delete: boolean;
-  meta: boolean;  // Command on macOS
+  meta: boolean; // Command on macOS
 }
 ```
 
@@ -62,7 +62,7 @@ interface Key {
 Create a global input handler for app-wide shortcuts:
 
 ```typescript
-import { useInput, useApp } from "ink";
+import { useApp, useInput } from 'ink';
 
 interface AppInputOptions {
   onExit?: () => void;
@@ -78,14 +78,14 @@ export function useAppInput(options: AppInputOptions = {}) {
     if (disabled) return;
 
     // Ctrl+C to exit
-    if (key.ctrl && input === "c") {
+    if (key.ctrl && input === 'c') {
       onExit?.();
       exit();
       return;
     }
 
     // ? for help
-    if (input === "?") {
+    if (input === '?') {
       onHelp?.();
       return;
     }
@@ -101,7 +101,7 @@ export function useAppInput(options: AppInputOptions = {}) {
 // Problem: Both handlers receive every key press
 const Parent: React.FC = () => {
   useInput((input, key) => {
-    console.log("Parent received:", input);
+    console.log('Parent received:', input);
   });
 
   return <Child />;
@@ -109,7 +109,7 @@ const Parent: React.FC = () => {
 
 const Child: React.FC = () => {
   useInput((input, key) => {
-    console.log("Child received:", input); // Also fires!
+    console.log('Child received:', input); // Also fires!
   });
 
   return <Text>Child</Text>;
@@ -152,11 +152,14 @@ interface ModalProps {
 }
 
 export const Modal: React.FC<ModalProps> = ({ onClose, blockKeys = true }) => {
-  useInput((input, key) => {
-    if (key.escape) {
-      onClose();
-    }
-  }, { isActive: blockKeys });
+  useInput(
+    (input, key) => {
+      if (key.escape) {
+        onClose();
+      }
+    },
+    { isActive: blockKeys }
+  );
 
   // Consume all keys when blocking
   useInput(() => {}, { isActive: blockKeys });
@@ -179,7 +182,7 @@ First render may buffer an Enter press from the previous command:
 ### Solution: Buffer First Frame
 
 ```typescript
-import { useState, useEffect } from "react";
+import { useEffect, useState } from 'react';
 
 export function useInputWithBuffer() {
   const [ready, setReady] = useState(false);
@@ -212,16 +215,16 @@ const SelectScreen: React.FC = () => {
 Implement filter/search mode:
 
 ```typescript
-type InputMode = "navigation" | "filter";
+type InputMode = 'navigation' | 'filter';
 
 export const FilterableList: React.FC = () => {
-  const [mode, setMode] = useState<InputMode>("navigation");
-  const [filterText, setFilterText] = useState("");
+  const [mode, setMode] = useState<InputMode>('navigation');
+  const [filterText, setFilterText] = useState('');
 
   useInput((input, key) => {
-    if (mode === "navigation") {
-      if (input === "/") {
-        setMode("filter");
+    if (mode === 'navigation') {
+      if (input === '/') {
+        setMode('filter');
         return;
       }
 
@@ -230,36 +233,34 @@ export const FilterableList: React.FC = () => {
       }
     }
 
-    if (mode === "filter") {
+    if (mode === 'filter') {
       if (key.escape) {
-        setMode("navigation");
-        setFilterText("");
+        setMode('navigation');
+        setFilterText('');
         return;
       }
 
       if (key.return) {
-        setMode("navigation");
+        setMode('navigation');
         // Apply filter
         return;
       }
 
       if (key.backspace) {
-        setFilterText(prev => prev.slice(0, -1));
+        setFilterText((prev) => prev.slice(0, -1));
         return;
       }
 
       // Printable character
       if (input && input.length === 1) {
-        setFilterText(prev => prev + input);
+        setFilterText((prev) => prev + input);
       }
     }
   });
 
   return (
     <Box flexDirection="column">
-      {mode === "filter" && (
-        <Text>Filter: {filterText}_</Text>
-      )}
+      {mode === 'filter' && <Text>Filter: {filterText}_</Text>}
       {/* List items */}
     </Box>
   );
@@ -273,25 +274,23 @@ Organize shortcuts by context:
 ```typescript
 const SHORTCUTS = {
   global: {
-    "ctrl+c": "Exit",
-    "?": "Help",
+    'ctrl+c': 'Exit',
+    '?': 'Help'
   },
   list: {
-    "↑/↓": "Navigate",
-    "Enter": "Select",
-    "/": "Filter",
-    "a": "Select all",
-    "d": "Deselect all",
+    '↑/↓': 'Navigate',
+    Enter: 'Select',
+    '/': 'Filter',
+    a: 'Select all',
+    d: 'Deselect all'
   },
   editor: {
-    "Escape": "Cancel",
-    "ctrl+s": "Save",
-  },
+    Escape: 'Cancel',
+    'ctrl+s': 'Save'
+  }
 } as const;
 
-export const ShortcutHelp: React.FC<{ context: keyof typeof SHORTCUTS }> = ({
-  context,
-}) => {
+export const ShortcutHelp: React.FC<{ context: keyof typeof SHORTCUTS }> = ({ context }) => {
   const shortcuts = SHORTCUTS[context];
 
   return (
@@ -311,36 +310,39 @@ export const ShortcutHelp: React.FC<{ context: keyof typeof SHORTCUTS }> = ({
 Coordinate input between focusable elements:
 
 ```typescript
-import { useFocus, useFocusManager } from "ink";
+import { useFocus, useFocusManager } from 'ink';
 
 const FocusableInput: React.FC<{
   id: string;
   onSubmit: (value: string) => void;
 }> = ({ id, onSubmit }) => {
   const { isFocused } = useFocus({ id });
-  const [value, setValue] = useState("");
+  const [value, setValue] = useState('');
 
-  useInput((input, key) => {
-    if (!isFocused) return;
+  useInput(
+    (input, key) => {
+      if (!isFocused) return;
 
-    if (key.return) {
-      onSubmit(value);
-      return;
-    }
+      if (key.return) {
+        onSubmit(value);
+        return;
+      }
 
-    if (key.backspace) {
-      setValue(prev => prev.slice(0, -1));
-      return;
-    }
+      if (key.backspace) {
+        setValue((prev) => prev.slice(0, -1));
+        return;
+      }
 
-    if (input) {
-      setValue(prev => prev + input);
-    }
-  }, { isActive: isFocused });
+      if (input) {
+        setValue((prev) => prev + input);
+      }
+    },
+    { isActive: isFocused }
+  );
 
   return (
-    <Box borderStyle={isFocused ? "single" : "round"}>
-      <Text>{value || "Type here..."}</Text>
+    <Box borderStyle={isFocused ? 'single' : 'round'}>
+      <Text>{value || 'Type here...'}</Text>
     </Box>
   );
 };
@@ -351,19 +353,29 @@ const FocusableInput: React.FC<{
 ```typescript
 useInput((input, key) => {
   // Ctrl+C
-  if (key.ctrl && input === "c") { /* ... */ }
+  if (key.ctrl && input === 'c') {
+    /* ... */
+  }
 
   // Ctrl+S
-  if (key.ctrl && input === "s") { /* ... */ }
+  if (key.ctrl && input === 's') {
+    /* ... */
+  }
 
   // Shift+Tab (reverse tab)
-  if (key.shift && key.tab) { /* ... */ }
+  if (key.shift && key.tab) {
+    /* ... */
+  }
 
   // Meta+Enter (Command+Enter on macOS)
-  if (key.meta && key.return) { /* ... */ }
+  if (key.meta && key.return) {
+    /* ... */
+  }
 
   // Alt+Up (may not work in all terminals)
-  if (key.meta && key.upArrow) { /* ... */ }
+  if (key.meta && key.upArrow) {
+    /* ... */
+  }
 });
 ```
 

@@ -43,6 +43,7 @@ src/cli/ui/
 Components representing complete screens.
 
 **Responsibilities:**
+
 - Handle keyboard input with `useInput`
 - Three-layer layout with Header/Content/Footer
 - Screen-specific business logic
@@ -67,15 +68,15 @@ export function BranchListScreen({
   onQuit,
   onRefresh,
   loading,
-  error,
+  error
 }: BranchListScreenProps) {
   const { rows } = useTerminalSize();
 
   useInput((input, key) => {
-    if (key.escape || input === "q") {
+    if (key.escape || input === 'q') {
       onQuit?.();
     }
-    if (input === "r") {
+    if (input === 'r') {
       onRefresh?.();
     }
   });
@@ -84,13 +85,9 @@ export function BranchListScreen({
     <Box flexDirection="column" height={rows}>
       <Header title="Branch List" />
       <Box flexDirection="column" flexGrow={1}>
-        {loading ? (
-          <LoadingIndicator />
-        ) : (
-          <Select items={branches} onSelect={onSelect} />
-        )}
+        {loading ? <LoadingIndicator /> : <Select items={branches} onSelect={onSelect} />}
       </Box>
-      <Footer actions={[{ key: "q", label: "Quit" }]} />
+      <Footer actions={[{ key: 'q', label: 'Quit' }]} />
     </Box>
   );
 }
@@ -101,6 +98,7 @@ export function BranchListScreen({
 Reusable UI parts. Pure components without state.
 
 **Responsibilities:**
+
 - Display only
 - Optimize with `React.memo`
 - Receive all data from props
@@ -113,10 +111,7 @@ interface HeaderProps {
   version?: string;
 }
 
-export const Header = React.memo(function Header({
-  title,
-  version,
-}: HeaderProps) {
+export const Header = React.memo(function Header({ title, version }: HeaderProps) {
   return (
     <Box borderStyle="single" paddingX={1}>
       <Text bold>{title}</Text>
@@ -131,6 +126,7 @@ export const Header = React.memo(function Header({
 Basic input components.
 
 **Responsibilities:**
+
 - Support both controlled and uncontrolled modes
 - Generic interface
 - Reusable in other projects
@@ -203,10 +199,7 @@ export const Header = React.memo(function Header(props: HeaderProps) {
 For comparing array contents rather than references:
 
 ```typescript
-function arePropsEqual<T extends SelectItem>(
-  prevProps: SelectProps<T>,
-  nextProps: SelectProps<T>,
-): boolean {
+function arePropsEqual<T extends SelectItem>(prevProps: SelectProps<T>, nextProps: SelectProps<T>): boolean {
   // Simple value comparison
   if (
     prevProps.limit !== nextProps.limit ||
@@ -225,10 +218,7 @@ function arePropsEqual<T extends SelectItem>(
   for (let i = 0; i < prevProps.items.length; i++) {
     const prevItem = prevProps.items[i];
     const nextItem = nextProps.items[i];
-    if (
-      prevItem.value !== nextItem.value ||
-      prevItem.label !== nextItem.label
-    ) {
+    if (prevItem.value !== nextItem.value || prevItem.label !== nextItem.label) {
       return false;
     }
   }
@@ -236,10 +226,7 @@ function arePropsEqual<T extends SelectItem>(
   return true;
 }
 
-export const Select = React.memo(
-  SelectComponent,
-  arePropsEqual,
-) as typeof SelectComponent;
+export const Select = React.memo(SelectComponent, arePropsEqual) as typeof SelectComponent;
 ```
 
 ## Controlled/Uncontrolled Mode
@@ -262,25 +249,18 @@ function SelectComponent<T>({
   onSelect,
   initialIndex = 0,
   selectedIndex: externalSelectedIndex,
-  onSelectedIndexChange,
+  onSelectedIndexChange
 }: SelectProps<T>) {
   // Internal state (for uncontrolled mode)
-  const [internalSelectedIndex, setInternalSelectedIndex] =
-    useState(initialIndex);
+  const [internalSelectedIndex, setInternalSelectedIndex] = useState(initialIndex);
 
   // Determine controlled vs uncontrolled mode
   const isControlled = externalSelectedIndex !== undefined;
-  const selectedIndex = isControlled
-    ? externalSelectedIndex
-    : internalSelectedIndex;
+  const selectedIndex = isControlled ? externalSelectedIndex : internalSelectedIndex;
 
   // Unified update function
-  const updateSelectedIndex = (
-    value: number | ((prev: number) => number)
-  ) => {
-    const newIndex = typeof value === "function"
-      ? value(selectedIndex)
-      : value;
+  const updateSelectedIndex = (value: number | ((prev: number) => number)) => {
+    const newIndex = typeof value === 'function' ? value(selectedIndex) : value;
 
     // Update internal state in uncontrolled mode
     if (!isControlled) {
@@ -303,14 +283,12 @@ Pattern where list stops at edges (no looping):
 
 ```typescript
 useInput((input, key) => {
-  if (key.upArrow || input === "k") {
+  if (key.upArrow || input === 'k') {
     // Move up (stop at 0)
     updateSelectedIndex((current) => Math.max(0, current - 1));
-  } else if (key.downArrow || input === "j") {
+  } else if (key.downArrow || input === 'j') {
     // Move down (stop at end)
-    updateSelectedIndex((current) =>
-      Math.min(items.length - 1, current + 1)
-    );
+    updateSelectedIndex((current) => Math.min(items.length - 1, current + 1));
   }
 });
 ```
@@ -343,15 +321,17 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
-    console.error("ErrorBoundary caught:", error, errorInfo);
+    console.error('ErrorBoundary caught:', error, errorInfo);
   }
 
   render() {
     if (this.state.hasError) {
-      return this.props.fallback ?? (
-        <Box>
-          <Text color="red">Error: {this.state.error?.message}</Text>
-        </Box>
+      return (
+        this.props.fallback ?? (
+          <Box>
+            <Text color="red">Error: {this.state.error?.message}</Text>
+          </Box>
+        )
       );
     }
     return this.props.children;

@@ -65,7 +65,7 @@ describe('Date formatting migration', () => {
   const testCases = [
     { input: '2025-01-15', expected: '01/15/2025' },
     { input: '2025-12-31', expected: '12/31/2025' },
-    { input: 'invalid', expected: 'Invalid Date' },
+    { input: 'invalid', expected: 'Invalid Date' }
   ];
 
   describe('deprecated moment implementation', () => {
@@ -165,7 +165,7 @@ describe('UserProfile migration', () => {
   // Test both implementations
   describe.each([
     ['class component', UserProfileClass],
-    ['hooks component', UserProfileHooks],
+    ['hooks component', UserProfileHooks]
   ])('%s', (name, Component) => {
     it('loads and displays user', async () => {
       const { user } = setup();

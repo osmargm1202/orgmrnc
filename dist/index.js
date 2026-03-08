@@ -594,9 +594,20 @@ import { jsx as jsx2 } from "react/jsx-runtime";
 var SearchBar = ({
   value,
   onChange,
+  onSubmit,
   placeholder = "Buscar por RNC o raz\xF3n social...",
   focused = true
-}) => /* @__PURE__ */ jsx2(Box2, { borderStyle: "single", borderColor: "cyan", paddingX: 1, paddingY: 0, children: /* @__PURE__ */ jsx2(TextInput, { value, onChange, placeholder, focus: focused, showCursor: focused }) });
+}) => /* @__PURE__ */ jsx2(Box2, { borderStyle: "single", borderColor: "cyan", paddingX: 1, paddingY: 0, children: /* @__PURE__ */ jsx2(
+  TextInput,
+  {
+    value,
+    onChange,
+    onSubmit,
+    placeholder,
+    focus: focused,
+    showCursor: focused
+  }
+) });
 
 // src/cli/ui/components/parts/ResultsTable.tsx
 import React2, { useMemo as useMemo2 } from "react";
@@ -658,6 +669,7 @@ function rowToClipboardText(row) {
 var MainScreen = () => {
   const { exit } = useApp();
   const [query, setQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
   const [estado, setEstado] = useState("ACTIVO");
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -668,11 +680,22 @@ var MainScreen = () => {
   const databaseAgeInfo = useMemo3(() => getDatabaseAgeInfo(), []);
   const totalPages = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
   const currentRows = useMemo3(() => results.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE), [results, page]);
+  const handleQueryChange = useCallback((nextQuery) => {
+    setQuery((previousQuery) => {
+      if (nextQuery !== previousQuery && nextQuery.length >= previousQuery.length) {
+        setSearchQuery(nextQuery);
+      }
+      return nextQuery;
+    });
+  }, []);
+  const handleQuerySubmit = useCallback((nextQuery) => {
+    setSearchQuery(nextQuery);
+  }, []);
   const search = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const rows = await searchRnc(query, estado);
+      const rows = await searchRnc(searchQuery, estado);
       setResults(rows);
       setPage(0);
       setSelectedIndex(0);
@@ -682,7 +705,7 @@ var MainScreen = () => {
     } finally {
       setLoading(false);
     }
-  }, [query, estado]);
+  }, [searchQuery, estado]);
   useEffect(() => {
     search();
   }, [search]);
@@ -738,7 +761,7 @@ var MainScreen = () => {
   return /* @__PURE__ */ jsxs3(Box4, { flexDirection: "column", padding: 1, children: [
     /* @__PURE__ */ jsx4(Box4, { marginBottom: 1, children: /* @__PURE__ */ jsx4(Text3, { bold: true, color: "cyan", children: "orgmrnc \u2014 B\xFAsqueda RNC" }) }),
     /* @__PURE__ */ jsxs3(Box4, { marginBottom: 1, flexDirection: "column", gap: 1, children: [
-      /* @__PURE__ */ jsx4(SearchBar, { value: query, onChange: setQuery, focused: true }),
+      /* @__PURE__ */ jsx4(SearchBar, { value: query, onChange: handleQueryChange, onSubmit: handleQuerySubmit, focused: true }),
       /* @__PURE__ */ jsx4(EstadoSelect, { value: estado, onChange: setEstado })
     ] }),
     databaseAgeInfo && /* @__PURE__ */ jsx4(Box4, { marginBottom: 1, borderStyle: "single", borderColor: "yellow", paddingX: 1, children: /* @__PURE__ */ jsx4(Text3, { color: "yellow", children: databaseAgeInfo.isStale ? `Base de datos desactualizada: tiene ${databaseAgeInfo.label}. Ejecuta orgmrnc update.` : `Aviso: la base actual tiene ${databaseAgeInfo.label}. Si quieres renovarla, usa orgmrnc update.` }) }),

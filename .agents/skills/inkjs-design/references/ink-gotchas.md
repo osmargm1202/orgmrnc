@@ -21,26 +21,26 @@ Since `string-width` v8+, handling of Variation Selectors (VS15/VS16) has change
 ### Solution: WIDTH_OVERRIDES Pattern
 
 ```typescript
-import stringWidth from "string-width";
+import stringWidth from 'string-width';
 
 const iconWidthOverrides: Record<string, number> = {
-  "⚡": 1,
-  "✨": 1,
-  "🐛": 1,
-  "🔥": 1,
-  "🚀": 1,
-  "📌": 1,
-  "🟢": 1,
-  "🟠": 1,
-  "👉": 1,
-  "💾": 1,
-  "📤": 1,
-  "🔃": 1,
-  "✅": 1,
-  "⚠️": 1,
-  "🔗": 1,
-  "💻": 1,
-  "☁️": 1,
+  '⚡': 1,
+  '✨': 1,
+  '🐛': 1,
+  '🔥': 1,
+  '🚀': 1,
+  '📌': 1,
+  '🟢': 1,
+  '🟠': 1,
+  '👉': 1,
+  '💾': 1,
+  '📤': 1,
+  '🔃': 1,
+  '✅': 1,
+  '⚠️': 1,
+  '🔗': 1,
+  '💻': 1,
+  '☁️': 1
 };
 
 const getIconWidth = (icon: string): number => {
@@ -54,7 +54,7 @@ const COLUMN_WIDTH = 2;
 const padIcon = (icon: string): string => {
   const width = getIconWidth(icon);
   const padding = Math.max(0, COLUMN_WIDTH - width);
-  return icon + " ".repeat(padding);
+  return icon + ' '.repeat(padding);
 };
 ```
 
@@ -74,14 +74,14 @@ Ink handles `Ctrl+C` by default to exit the app, but this can fire twice or conf
 ### Solution: exitOnCtrlC: false + useInput + sigint
 
 ```typescript
-import { render, useApp, useInput } from "ink";
-import process from "node:process";
+import process from 'node:process';
+import { render, useApp, useInput } from 'ink';
 
 function App({ onExit }: { onExit: () => void }) {
   const { exit } = useApp();
 
   useInput((input, key) => {
-    if (key.ctrl && input === "c") {
+    if (key.ctrl && input === 'c') {
       onExit();
       exit();
     }
@@ -93,8 +93,8 @@ function App({ onExit }: { onExit: () => void }) {
       onExit();
       exit();
     };
-    process.on("SIGINT", handler);
-    return () => process.off("SIGINT", handler);
+    process.on('SIGINT', handler);
+    return () => process.off('SIGINT', handler);
   }, [exit, onExit]);
 
   return <Box>...</Box>;
@@ -116,7 +116,7 @@ When multiple `useInput` hooks exist, **all handlers are called**. Both parent a
 
 ```typescript
 useInput((input, key) => {
-  if (disabled) return;  // Do nothing when disabled
+  if (disabled) return; // Do nothing when disabled
   // Key processing...
 });
 ```
@@ -127,8 +127,8 @@ useInput((input, key) => {
 const [filterMode, setFilterMode] = useState(false);
 
 useInput((input, key) => {
-  if (filterMode) return;  // Disable global shortcuts during filter input
-  if (input === "c") onCleanupCommand?.();
+  if (filterMode) return; // Disable global shortcuts during filter input
+  if (input === 'c') onCleanupCommand?.();
 });
 ```
 
@@ -164,7 +164,7 @@ useEffect(() => {
 }, []);
 
 useInput((input, key) => {
-  if (!ready) return;  // Ignore input until initialization complete
+  if (!ready) return; // Ignore input until initialization complete
   if (key.return) {
     onSelect(selectedItem);
   }
@@ -187,12 +187,12 @@ function getCharWidth(char: string): number {
 
   // CJK characters, emojis, etc. have width 2
   if (
-    (code >= 0x1100 && code <= 0x115F) ||  // Hangul
-    (code >= 0x2E80 && code <= 0x9FFF) ||  // CJK
-    (code >= 0xAC00 && code <= 0xD7AF) ||  // Hangul
-    (code >= 0xF900 && code <= 0xFAFF) ||  // CJK Compatibility
-    (code >= 0xFE10 && code <= 0xFE1F) ||  // Vertical Forms
-    (code >= 0x1F300 && code <= 0x1F9FF)   // Emojis
+    (code >= 0x1100 && code <= 0x115f) || // Hangul
+    (code >= 0x2e80 && code <= 0x9fff) || // CJK
+    (code >= 0xac00 && code <= 0xd7af) || // Hangul
+    (code >= 0xf900 && code <= 0xfaff) || // CJK Compatibility
+    (code >= 0xfe10 && code <= 0xfe1f) || // Vertical Forms
+    (code >= 0x1f300 && code <= 0x1f9ff) // Emojis
   ) {
     return 2;
   }
@@ -224,7 +224,7 @@ function toDisplayColumn(text: string, charPosition: number): number {
 
 ```typescript
 const { stdout } = useStdout();
-const columns = Math.max(20, (stdout?.columns ?? 80) - 1);  // 1 character margin
+const columns = Math.max(20, (stdout?.columns ?? 80) - 1); // 1 character margin
 
 // Or use 90% width (Gemini CLI pattern)
 const safeColumns = Math.floor(columns * 0.9);
@@ -237,7 +237,7 @@ const COLUMN_WIDTH = 2;
 const padToWidth = (content: string, width: number): string => {
   const actualWidth = stringWidth(content);
   const padding = Math.max(0, width - actualWidth);
-  return content + " ".repeat(padding);
+  return content + ' '.repeat(padding);
 };
 ```
 
@@ -246,11 +246,11 @@ const padToWidth = (content: string, width: number): string => {
 ```typescript
 function truncateToWidth(text: string, maxWidth: number): string {
   let width = 0;
-  let result = "";
+  let result = '';
   for (const char of text) {
     const charWidth = getCharWidth(char);
     if (width + charWidth > maxWidth) {
-      return result + "…";
+      return result + '…';
     }
     width += charWidth;
     result += char;
@@ -270,13 +270,13 @@ function truncateToWidth(text: string, maxWidth: number): string {
 **Output structured logs to a separate stream**
 
 ```typescript
-import pino from "pino";
+import pino from 'pino';
 
 // Output logs to stderr
 const logger = pino({
   transport: {
-    target: "pino-pretty",
-    options: { destination: 2 }  // stderr
+    target: 'pino-pretty',
+    options: { destination: 2 } // stderr
   }
 });
 ```
@@ -285,7 +285,7 @@ const logger = pino({
 
 ```typescript
 if (process.env.DEBUG) {
-  console.error("Debug:", data);  // Use stderr
+  console.error('Debug:', data); // Use stderr
 }
 ```
 
@@ -329,10 +329,7 @@ Screen flickers during cursor movement (up/down keys) in list display. Especiall
 
 ```typescript
 // Memoize entire screen to prevent unnecessary re-renders from parent
-export const MyScreen = React.memo(function MyScreen({
-  items,
-  onSelect,
-}: MyScreenProps) {
+export const MyScreen = React.memo(function MyScreen({ items, onSelect }: MyScreenProps) {
   // ...
 });
 ```
@@ -340,13 +337,13 @@ export const MyScreen = React.memo(function MyScreen({
 **2. Disable patchConsole in render options**
 
 ```typescript
-import { render } from "ink";
+import { render } from 'ink';
 
 render(<App />, {
   stdin: process.stdin,
   stdout: process.stdout,
   stderr: process.stderr,
-  patchConsole: false,  // Prevent console.log from affecting UI
+  patchConsole: false // Prevent console.log from affecting UI
 });
 ```
 
@@ -380,24 +377,23 @@ const renderRow = useCallback(
 By making each row a separate memoized component, only necessary rows are re-rendered.
 
 ```typescript
-const RowComponent = React.memo(function RowComponent({
-  item,
-  isSelected,
-}: RowProps) {
-  // Only rows that need spinners use useSpinnerFrame internally
-  const spinnerFrame = useSpinnerFrame(item.isSpinning);
+const RowComponent = React.memo(
+  function RowComponent({ item, isSelected }: RowProps) {
+    // Only rows that need spinners use useSpinnerFrame internally
+    const spinnerFrame = useSpinnerFrame(item.isSpinning);
 
-  return (
-    <Box>
-      <Text>{item.isSpinning ? spinnerFrame : item.icon}</Text>
-      <Text>{item.name}</Text>
-    </Box>
-  );
-}, (prev, next) => {
-  // Custom comparison function for re-rendering only when needed
-  return prev.isSelected === next.isSelected &&
-         prev.item.isSpinning === next.item.isSpinning;
-});
+    return (
+      <Box>
+        <Text>{item.isSpinning ? spinnerFrame : item.icon}</Text>
+        <Text>{item.name}</Text>
+      </Box>
+    );
+  },
+  (prev, next) => {
+    // Custom comparison function for re-rendering only when needed
+    return prev.isSelected === next.isSelected && prev.item.isSpinning === next.item.isSpinning;
+  }
+);
 ```
 
 ### Priority

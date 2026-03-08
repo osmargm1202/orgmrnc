@@ -1,7 +1,7 @@
 ---
-name: "Deprecation Handler"
-description: "Handles deprecated APIs, types, and modules by applying safe migration patterns. Use when encountering deprecation warnings, migrating from deprecated code, updating dependencies with breaking changes, or modernizing legacy code to use current APIs."
-version: "1.1.0"
+name: 'Deprecation Handler'
+description: 'Handles deprecated APIs, types, and modules by applying safe migration patterns. Use when encountering deprecation warnings, migrating from deprecated code, updating dependencies with breaking changes, or modernizing legacy code to use current APIs.'
+version: '1.1.0'
 model: haiku
 allowed-tools:
   - Read
@@ -137,11 +137,12 @@ const result = modernApi.newMethod(params);
 
 ```typescript
 // Before
-import { deprecatedFunc } from 'old-package';
-deprecatedFunc(arg);
-
 // After
 import { newFunc } from 'new-package';
+import { deprecatedFunc } from 'old-package';
+
+deprecatedFunc(arg);
+
 newFunc(arg);
 ```
 

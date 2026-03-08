@@ -66,10 +66,10 @@ Specify dependency arrays accurately for `useCallback`/`useEffect`/`useMemo`.
 ```typescript
 const loadData = useCallback(async () => {
   setLoading(true);
-  const data = await fetchData(options);  // uses options
+  const data = await fetchData(options); // uses options
   setData(data);
   setLoading(false);
-}, [options]);  // include options in dependencies
+}, [options]); // include options in dependencies
 ```
 
 ## useScreenState
@@ -77,8 +77,8 @@ const loadData = useCallback(async () => {
 Stack-based screen navigation management.
 
 ```typescript
-import { useState, useCallback } from "react";
-import type { ScreenType } from "../types.js";
+import { useCallback, useState } from 'react';
+import type { ScreenType } from '../types.js';
 
 export interface ScreenStateResult {
   currentScreen: ScreenType;
@@ -87,7 +87,7 @@ export interface ScreenStateResult {
   reset: () => void;
 }
 
-const INITIAL_SCREEN: ScreenType = "branch-list";
+const INITIAL_SCREEN: ScreenType = 'branch-list';
 
 export function useScreenState(): ScreenStateResult {
   const [history, setHistory] = useState<ScreenType[]>([INITIAL_SCREEN]);
@@ -101,7 +101,7 @@ export function useScreenState(): ScreenStateResult {
   const goBack = useCallback(() => {
     setHistory((prev) => {
       if (prev.length <= 1) {
-        return prev;  // Cannot go back from initial screen
+        return prev; // Cannot go back from initial screen
       }
       return prev.slice(0, -1);
     });
@@ -115,7 +115,7 @@ export function useScreenState(): ScreenStateResult {
     currentScreen,
     navigateTo,
     goBack,
-    reset,
+    reset
   };
 }
 ```
@@ -128,22 +128,17 @@ function App() {
 
   const renderScreen = () => {
     switch (currentScreen) {
-      case "branch-list":
+      case 'branch-list':
         return (
           <BranchListScreen
             onSelect={(branch) => {
               setBranch(branch);
-              navigateTo("action-selector");
+              navigateTo('action-selector');
             }}
           />
         );
-      case "action-selector":
-        return (
-          <ActionSelectorScreen
-            onBack={goBack}
-            onSelect={handleAction}
-          />
-        );
+      case 'action-selector':
+        return <ActionSelectorScreen onBack={goBack} onSelect={handleAction} />;
       default:
         return null;
     }
@@ -160,7 +155,7 @@ Get terminal size and monitor resize events.
 > **Note**: In non-TTY environments such as CI/test environments, `process.stdout.rows`/`columns` may be `undefined`. Always set fallback values. It's recommended to use `process.stdout.isTTY` for TTY detection and skip resize events in non-TTY environments.
 
 ```typescript
-import { useState, useEffect } from "react";
+import { useEffect, useState } from 'react';
 
 export interface TerminalSize {
   rows: number;
@@ -170,20 +165,20 @@ export interface TerminalSize {
 export function useTerminalSize(): TerminalSize {
   const [size, setSize] = useState<TerminalSize>(() => ({
     rows: process.stdout.rows || 24,
-    columns: process.stdout.columns || 80,
+    columns: process.stdout.columns || 80
   }));
 
   useEffect(() => {
     const handleResize = () => {
       setSize({
         rows: process.stdout.rows || 24,
-        columns: process.stdout.columns || 80,
+        columns: process.stdout.columns || 80
       });
     };
 
-    process.stdout.on("resize", handleResize);
+    process.stdout.on('resize', handleResize);
     return () => {
-      process.stdout.removeListener("resize", handleResize);
+      process.stdout.removeListener('resize', handleResize);
     };
   }, []);
 
@@ -217,7 +212,7 @@ function BranchListScreen() {
 Pattern for async data fetching and caching.
 
 ```typescript
-import { useState, useCallback, useEffect } from "react";
+import { useCallback, useEffect, useState } from 'react';
 
 export interface UseGitDataOptions {
   enableAutoRefresh?: boolean;
@@ -233,13 +228,8 @@ export interface UseGitDataResult {
   refresh: () => Promise<void>;
 }
 
-export function useGitData(
-  options?: UseGitDataOptions
-): UseGitDataResult {
-  const {
-    enableAutoRefresh = false,
-    refreshInterval = 30000,
-  } = options ?? {};
+export function useGitData(options?: UseGitDataOptions): UseGitDataResult {
+  const { enableAutoRefresh = false, refreshInterval = 30000 } = options ?? {};
 
   const [branches, setBranches] = useState<BranchInfo[]>([]);
   const [worktrees, setWorktrees] = useState<WorktreeInfo[]>([]);
@@ -253,10 +243,7 @@ export function useGitData(
 
     try {
       // Fetch data in parallel
-      const [branchData, worktreeData] = await Promise.all([
-        fetchBranches(),
-        fetchWorktrees(),
-      ]);
+      const [branchData, worktreeData] = await Promise.all([fetchBranches(), fetchWorktrees()]);
 
       setBranches(branchData);
       setWorktrees(worktreeData);
@@ -287,7 +274,7 @@ export function useGitData(
     loading,
     error,
     lastUpdated,
-    refresh: loadData,
+    refresh: loadData
   };
 }
 ```
@@ -329,7 +316,7 @@ const loadData = useCallback(async () => {
 ### Basic Pattern
 
 ```typescript
-import { useInput } from "ink";
+import { useInput } from 'ink';
 
 function MyComponent() {
   useInput((input, key) => {
@@ -339,10 +326,10 @@ function MyComponent() {
     if (key.return) {
       handleEnter();
     }
-    if (key.upArrow || input === "k") {
+    if (key.upArrow || input === 'k') {
       moveUp();
     }
-    if (key.downArrow || input === "j") {
+    if (key.downArrow || input === 'j') {
       moveDown();
     }
   });
@@ -358,7 +345,7 @@ function MyComponent({ disabled, mode }: Props) {
     if (disabled) return;
 
     // Branch processing by mode
-    if (mode === "edit") {
+    if (mode === 'edit') {
       // Edit mode processing
     } else {
       // Normal mode processing
@@ -375,16 +362,16 @@ function App() {
 
   // Global shortcuts (active except during filter mode)
   useInput((input, key) => {
-    if (filterMode) return;  // Disable during filter input
+    if (filterMode) return; // Disable during filter input
 
     switch (input) {
-      case "q":
+      case 'q':
         handleQuit();
         break;
-      case "r":
+      case 'r':
         handleRefresh();
         break;
-      case "c":
+      case 'c':
         handleCleanup();
         break;
     }
@@ -392,10 +379,7 @@ function App() {
 
   return (
     <Box>
-      <FilterInput
-        onFocus={() => setFilterMode(true)}
-        onBlur={() => setFilterMode(false)}
-      />
+      <FilterInput onFocus={() => setFilterMode(true)} onBlur={() => setFilterMode(false)} />
     </Box>
   );
 }
@@ -404,7 +388,7 @@ function App() {
 ### Spinner Animation
 
 ```typescript
-const SPINNER_FRAMES = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧"];
+const SPINNER_FRAMES = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧'];
 
 function useSpinner(isActive: boolean) {
   const [frameIndex, setFrameIndex] = useState(0);
@@ -416,7 +400,7 @@ function useSpinner(isActive: boolean) {
     const interval = setInterval(() => {
       frameRef.current = (frameRef.current + 1) % SPINNER_FRAMES.length;
       setFrameIndex(frameRef.current);
-    }, 80);  // 80ms = 12.5 FPS
+    }, 80); // 80ms = 12.5 FPS
 
     return () => clearInterval(interval);
   }, [isActive]);

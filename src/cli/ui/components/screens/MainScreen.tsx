@@ -18,6 +18,7 @@ function rowToClipboardText(row: RncResult): string {
 export const MainScreen: React.FC = () => {
   const { exit } = useApp();
   const [query, setQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
   const [estado, setEstado] = useState<EstadoFilter>('ACTIVO');
   const [results, setResults] = useState<RncResult[]>([]);
   const [loading, setLoading] = useState(false);
@@ -30,11 +31,24 @@ export const MainScreen: React.FC = () => {
   const totalPages = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
   const currentRows = useMemo(() => results.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE), [results, page]);
 
+  const handleQueryChange = useCallback((nextQuery: string) => {
+    setQuery((previousQuery) => {
+      if (nextQuery !== previousQuery && nextQuery.length >= previousQuery.length) {
+        setSearchQuery(nextQuery);
+      }
+      return nextQuery;
+    });
+  }, []);
+
+  const handleQuerySubmit = useCallback((nextQuery: string) => {
+    setSearchQuery(nextQuery);
+  }, []);
+
   const search = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const rows = await searchRnc(query, estado);
+      const rows = await searchRnc(searchQuery, estado);
       setResults(rows);
       setPage(0);
       setSelectedIndex(0);
@@ -44,7 +58,7 @@ export const MainScreen: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [query, estado]);
+  }, [searchQuery, estado]);
 
   useEffect(() => {
     search();
@@ -109,7 +123,7 @@ export const MainScreen: React.FC = () => {
       </Box>
 
       <Box marginBottom={1} flexDirection="column" gap={1}>
-        <SearchBar value={query} onChange={setQuery} focused />
+        <SearchBar value={query} onChange={handleQueryChange} onSubmit={handleQuerySubmit} focused />
         <EstadoSelect value={estado} onChange={setEstado} />
       </Box>
 

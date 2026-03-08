@@ -12,15 +12,15 @@ Quick reference for finding official migration guides and handling framework-spe
 
 ### Common React Deprecations
 
-| Deprecated | Replacement | Guide |
-|------------|-------------|-------|
-| `React.createClass` | Function components or `class extends React.Component` | [Link](https://react.dev/reference/react/Component) |
-| `componentWillMount` | `useEffect` with empty deps or constructor | [Link](https://react.dev/reference/react/Component#componentwillmount) |
-| `componentWillReceiveProps` | `useEffect` with dependencies | [Link](https://react.dev/reference/react/Component#componentwillreceiveprops) |
-| `componentWillUpdate` | `useEffect` | [Link](https://react.dev/reference/react/Component#componentwillupdate) |
-| `UNSAFE_*` lifecycle methods | Modern alternatives | [Link](https://react.dev/blog/2018/03/27/update-on-async-rendering) |
-| `findDOMNode` | Refs | [Link](https://react.dev/reference/react-dom/findDOMNode) |
-| `ReactDOM.render` | `ReactDOM.createRoot` (React 18+) | [Link](https://react.dev/blog/2022/03/08/react-18-upgrade-guide#updates-to-client-rendering-apis) |
+| Deprecated                   | Replacement                                            | Guide                                                                                             |
+| ---------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| `React.createClass`          | Function components or `class extends React.Component` | [Link](https://react.dev/reference/react/Component)                                               |
+| `componentWillMount`         | `useEffect` with empty deps or constructor             | [Link](https://react.dev/reference/react/Component#componentwillmount)                            |
+| `componentWillReceiveProps`  | `useEffect` with dependencies                          | [Link](https://react.dev/reference/react/Component#componentwillreceiveprops)                     |
+| `componentWillUpdate`        | `useEffect`                                            | [Link](https://react.dev/reference/react/Component#componentwillupdate)                           |
+| `UNSAFE_*` lifecycle methods | Modern alternatives                                    | [Link](https://react.dev/blog/2018/03/27/update-on-async-rendering)                               |
+| `findDOMNode`                | Refs                                                   | [Link](https://react.dev/reference/react-dom/findDOMNode)                                         |
+| `ReactDOM.render`            | `ReactDOM.createRoot` (React 18+)                      | [Link](https://react.dev/blog/2022/03/08/react-18-upgrade-guide#updates-to-client-rendering-apis) |
 
 ### React Router Migrations
 
@@ -49,13 +49,13 @@ Key changes:
 
 ### Vue 2 → Vue 3 Key Changes
 
-| Deprecated | Replacement | Notes |
-|------------|-------------|-------|
-| Global Vue API | `createApp()` | No more `new Vue()` |
-| `$on`, `$off`, `$once` | External event bus or provide/inject | Event bus pattern removed |
-| Filters | Methods or computed properties | Pipe syntax removed |
-| `v-model` default prop | Can be customized | Default changed from `value` |
-| `$listeners` | Merged into `$attrs` | Simplified props/attrs handling |
+| Deprecated             | Replacement                          | Notes                           |
+| ---------------------- | ------------------------------------ | ------------------------------- |
+| Global Vue API         | `createApp()`                        | No more `new Vue()`             |
+| `$on`, `$off`, `$once` | External event bus or provide/inject | Event bus pattern removed       |
+| Filters                | Methods or computed properties       | Pipe syntax removed             |
+| `v-model` default prop | Can be customized                    | Default changed from `value`    |
+| `$listeners`           | Merged into `$attrs`                 | Simplified props/attrs handling |
 
 ## Angular
 
@@ -150,13 +150,13 @@ Common deprecated APIs:
 
 ### Deprecated Package Alternatives
 
-| Deprecated Package | Reason | Modern Alternative |
-|-------------------|--------|-------------------|
-| `request` | Unmaintained | `axios`, `node-fetch`, `got` |
-| `moment` | Large bundle size | `date-fns`, `dayjs`, `luxon` |
-| `tslint` | Deprecated | `eslint` with `@typescript-eslint` |
-| `node-sass` | Slow, deprecated | `sass` (Dart Sass) |
-| `babel-eslint` | Deprecated | `@babel/eslint-parser` |
+| Deprecated Package | Reason            | Modern Alternative                 |
+| ------------------ | ----------------- | ---------------------------------- |
+| `request`          | Unmaintained      | `axios`, `node-fetch`, `got`       |
+| `moment`           | Large bundle size | `date-fns`, `dayjs`, `luxon`       |
+| `tslint`           | Deprecated        | `eslint` with `@typescript-eslint` |
+| `node-sass`        | Slow, deprecated  | `sass` (Dart Sass)                 |
+| `babel-eslint`     | Deprecated        | `@babel/eslint-parser`             |
 
 ### Finding Alternatives
 
